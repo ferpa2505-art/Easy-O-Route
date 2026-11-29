@@ -175,6 +175,12 @@ Você vai criar **seus próprios combos** no Capítulo 07.
 
 ---
 
+---
+
+> 📘 **Gostou? Este é um capítulo do livro “IA Barata de Verdade”.**
+> Os capítulos 6 a 13 trazem o passo a passo de provedores, combos, ferramentas, medição e economia, além da planilha de economia e do guia dos bônus.
+> **[Comprar o livro completo na Hotmart](https://pay.hotmart.com/Y108719145Y)**
+
 <div align="center">
   <p><strong>Capítulo 05</strong> - Primeiro Acesso ao Painel</p>
   <p>✨ Parte da documentação Easy-O-Route</p>

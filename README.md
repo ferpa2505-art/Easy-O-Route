@@ -16,7 +16,7 @@
 
 The idea is simple: put **free providers first** in your fallback queue (a *combo*) and paid providers last, so you only pay when everything else fails.
 
-> The project is based on the Portuguese guide *"IA BARATA de Verdade"* (see [`docs/`](docs/)). The documentation is currently written in Portuguese.
+> The project is based on the Portuguese guide *"IA BARATA de Verdade"* (see [`docs/`](docs/)). The documentation is currently written in Portuguese. Chapters 1–5 are free here; the full book (13 chapters + savings spreadsheet + bonus guide) is on [Hotmart](https://pay.hotmart.com/Y108719145Y).
 
 ---
 
@@ -316,7 +316,7 @@ Released under the [MIT License](LICENSE).
 ## Acknowledgements
 
 - [OmniRoute](https://github.com/cheaper-inference/OmniRoute), the AI gateway this tool is built for
-- [Fernando Paulino](https://github.com/ferpa2505-art), author of the guide *"IA BARATA de Verdade"*
+- [Fernando Paulino](https://github.com/ferpa2505-art), author of the guide *"IA BARATA de Verdade"* ([get the book](https://pay.hotmart.com/Y108719145Y))
 - The open-source AI community
 
 ---

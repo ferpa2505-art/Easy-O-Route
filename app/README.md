@@ -60,7 +60,7 @@ Optional (Windows): `ATIVAR-inicio-automatico.bat` starts Easy-o-Route hidden at
 
 ## The method
 
-The configuration center follows the method of the book **“IA Barata de Verdade”** (*Cheap AI for Real*) by Fernando Paulino: free AIs at the front of the queue and paid ones last; models that accept large requests first; slow and unstable ones at the end; review the combo every 2–3 weeks; measure, compare and decide with your own numbers.
+The configuration center follows the method of the book **“IA Barata de Verdade”** (*Cheap AI for Real*) by Fernando Paulino ([get the book](https://pay.hotmart.com/Y108719145Y)): free AIs at the front of the queue and paid ones last; models that accept large requests first; slow and unstable ones at the end; review the combo every 2–3 weeks; measure, compare and decide with your own numbers.
 
 ## Disclaimer
 
