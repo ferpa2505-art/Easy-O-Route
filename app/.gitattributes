@@ -1,0 +1,7 @@
+*.bat text eol=crlf
+*.vbs text eol=crlf
+*.txt text eol=crlf
+*.command text eol=lf
+*.mjs text eol=lf
+*.html text eol=lf
+*.md text eol=lf
