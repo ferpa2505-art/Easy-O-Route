@@ -404,7 +404,7 @@ Object.assign(T.en,{tabGuide:"Start",tabProv:"Providers",tabTools:"Tools",tabSav
   sCache:"Cache reads (%)",sScen:"The same usage paid on each model",sYou:"You paid",sSaved:"Difference",
   sPrices:"Prices per million tokens (edit if they change). Default: official price list checked on 31/10/2026.",sRules:"Compare the same usage, show the cache assumption and remember: quality and speed are not the same."});
 
-var BOOK_URL=""; // link de venda do livro. Vazio = botão escondido.
+var BOOK_URL="https://pay.hotmart.com/Y108719145Y"; // link de venda do livro. Vazio = botão escondido.
 function ckSaved(){try{return JSON.parse(localStorage.getItem("eor-ck")||"{}");}catch(e){return {};}}
 function renderGuide(body){
   Promise.all([api("/api/ez/info"),api("/api/ez/overview")]).then(function(r){

@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configuration center tabs: Start (checklist and 30-day plan), Status, Providers, Combos (health and "Organize by the Golden Rule"), Tools (Claude Code shortcuts), Savings, MEGABRAIN and Shortcuts.
 - MEGABRAIN: creates or updates a `megabrain` combo with the OmniRoute `fusion` strategy (parallel panel + judge).
 - Windows auto start (hidden), stop and reopen scripts.
+- `bonus/`: free scripts from the book (Claude Code shortcuts, combo builder, combo step tester).
+- Link to buy the full book "IA Barata de Verdade" in chapters 1–5, READMEs and the app (Start tab).
 
 ### Security
 

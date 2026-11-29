@@ -60,7 +60,7 @@ Opcional (Windows): `ATIVAR-inicio-automatico.bat` liga o Easy-o-Route escondido
 
 ## O método
 
-A central de configuração segue o método do livro **“IA Barata de Verdade”**, de Fernando Paulino: IAs gratuitas na frente da fila e as pagas por último; modelos que aguentam pedidos grandes primeiro; lentos e instáveis no fim; revisar o combo a cada 2 ou 3 semanas; medir, comparar e decidir com os seus números.
+A central de configuração segue o método do livro **“IA Barata de Verdade”**, de Fernando Paulino ([comprar o livro](https://pay.hotmart.com/Y108719145Y)): IAs gratuitas na frente da fila e as pagas por último; modelos que aguentam pedidos grandes primeiro; lentos e instáveis no fim; revisar o combo a cada 2 ou 3 semanas; medir, comparar e decidir com os seus números.
 
 ## Aviso
 
