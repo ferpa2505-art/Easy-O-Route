@@ -1,0 +1,562 @@
+<!-- Easy-o-Route: idioma (PT/EN) + central de configuração. Injetado pelo easy-o-route.mjs. -->
+<style id="ez-css">
+.ez-btn{border-radius:10px;font:inherit;font-size:12px;padding:8px 12px;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:#e5e7eb}
+.ez-btn:hover{background:rgba(255,255,255,.08)}
+.ez-btn:focus-visible,.ez-tab:focus-visible,.ez-lang button:focus-visible{outline:2px solid #f59e0b;outline-offset:2px}
+.ez-btn.primary{background:#f59e0b;color:#111;border-color:#f59e0b;font-weight:600}
+.ez-btn.primary:hover{background:#fbbf24}
+.ez-btn.danger{border-color:rgba(244,63,94,.55);color:#fda4af}
+.ez-btn.small{padding:4px 8px;font-size:11px;border-radius:7px}
+.ez-btn[disabled]{opacity:.5;pointer-events:none}
+.ez-lang{display:inline-flex;border:1px solid rgba(255,255,255,.12);border-radius:10px;overflow:hidden}
+.ez-lang button{background:transparent;color:#cbd5e1;border:0;padding:7px 10px;font:inherit;font-size:12px;cursor:pointer}
+.ez-lang button.active{background:#f59e0b;color:#111;font-weight:600}
+.ez-panel{position:fixed;top:0;right:0;height:100%;width:480px;max-width:96vw;background:#0b0f16;color:#e5e7eb;border-left:1px solid rgba(255,255,255,.1);transform:translateX(100%);transition:transform .3s ease;z-index:65;display:flex;flex-direction:column;box-shadow:-20px 0 40px rgba(0,0,0,.4)}
+.ez-panel.open{transform:translateX(0)}
+.ez-head{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ez-head h2{margin:0;font-size:15px;font-weight:600}
+.ez-head small{display:block;color:#9ca3af;font-size:11px;font-weight:400}
+.ez-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ez-tab{background:transparent;border:0;color:#9ca3af;font:inherit;font-size:12px;padding:6px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.ez-tab[aria-selected=true]{background:rgba(245,158,11,.15);color:#fbbf24}
+.ez-body{flex:1;overflow-y:auto;padding:14px 16px;font-size:13px}
+.ez-sec{margin-bottom:18px}
+.ez-sec h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;margin:0 0 8px;font-weight:600}
+.ez-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ez-row .k{color:#9ca3af}
+.ez-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ez-link{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.02);color:#e5e7eb;text-decoration:none;font-size:12.5px;font-weight:600}
+.ez-link small{color:#9ca3af;font-weight:400;font-size:11px}
+.ez-link:hover{border-color:#f59e0b;background:rgba(245,158,11,.08)}
+.ez-pill{display:inline-block;font-size:10.5px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.ez-ok{color:#34d399}.ez-slow{color:#fbbf24}.ez-fail{color:#fb923c}.ez-dead{color:#f43f5e}.ez-nodata{color:#6b7280}
+.ez-combo{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px;margin-bottom:10px}
+.ez-combo-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ez-combo-h b{font-size:13px}
+.ez-m{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:5px 0;border-top:1px dashed rgba(255,255,255,.06);font-size:11.5px}
+.ez-m code{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#c9d4e0;overflow-wrap:anywhere}
+.ez-m .meta{color:#9ca3af;font-size:10.5px}
+.ez-note{font-size:11.5px;color:#9ca3af;line-height:1.5;margin:6px 0}
+.ez-warn{font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:8px;border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.08);color:#fcd34d;margin:8px 0}
+.ez-input{width:100%;box-sizing:border-box;background:#05070a;color:#e5e7eb;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px 9px;font:inherit;font-size:12px}
+.ez-mlist{max-height:300px;overflow-y:auto;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:6px 8px;margin-top:6px}
+.ez-mlist .grp{font-size:10.5px;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin:8px 0 3px}
+.ez-mlist label{display:flex;gap:8px;align-items:center;font-size:11.5px;padding:2px 0;cursor:pointer}
+.ez-mlist code{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;overflow-wrap:anywhere}
+.ez-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ez-msg{font-size:11.5px;margin-top:8px;min-height:14px}
+.ez-guide ol{padding-left:18px;margin:6px 0}.ez-guide li{margin:5px 0;line-height:1.5;list-style:decimal}
+html[data-skin="light"] .ez-panel{background:#fff;color:#1a2030;border-left-color:rgba(20,30,50,.15)}
+html[data-skin="light"] .ez-btn{color:#1a2030;border-color:rgba(20,30,50,.22);background:#fff}
+html[data-skin="light"] .ez-btn.primary{background:#f59e0b;color:#111}
+html[data-skin="light"] .ez-link{color:#1a2030;border-color:rgba(20,30,50,.15)}
+html[data-skin="light"] .ez-input{background:#f6f8fc;color:#1a2030}
+html[data-skin="light"] .ez-lang button{color:#33405a}
+html[data-skin="light"] .ez-m code,html[data-skin="light"] .ez-mlist code{color:#1f2937}
+html[data-skin="light"] .ez-row,html[data-skin="light"] .ez-m{border-color:rgba(20,30,50,.1)}
+html[data-skin="light"] .ez-combo{border-color:rgba(20,30,50,.15)}
+html[data-skin="light"] .ez-warn{color:#8a5300;background:rgba(245,158,11,.12)}
+html[data-skin="light"] .ez-panel pre.log{background:#f6f8fc;color:#1f2937}
+html[data-skin="light"] .ez-btn.danger{color:#be123c}
+/* topo compacto em janelas estreitas */
+.topbar{gap:12px}
+.topbar .title-block{min-width:0;flex:0 1 auto}
+.topbar .title-block h1{white-space:nowrap}
+.topbar .title-block .counter{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;margin-left:12px}
+#ez-open{white-space:nowrap}
+.topbar .actions{flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
+@media (max-width:1180px){.topbar .title-block .counter{display:none}.topbar .title-block .eyebrow{display:none}}
+@media (max-width:900px){.topbar{height:auto;flex:0 0 auto;padding:8px 12px}.topbar .seg button{padding:6px 9px}}
+</style>
+
+<aside class="ez-panel" id="ez-panel" role="dialog" aria-modal="false" aria-labelledby="ez-title">
+  <div class="ez-head">
+    <h2 id="ez-title"><span data-ez="cfgTitle"></span><small data-ez="cfgSub"></small></h2>
+    <button type="button" class="ez-btn" id="ez-close" data-ez="close"></button>
+  </div>
+  <div class="ez-tabs" role="tablist">
+    <button type="button" class="ez-tab" role="tab" data-tab="guide" aria-selected="true" data-ez="tabGuide"></button>
+    <button type="button" class="ez-tab" role="tab" data-tab="status" aria-selected="false" data-ez="tabStatus"></button>
+    <button type="button" class="ez-tab" role="tab" data-tab="prov" aria-selected="false" data-ez="tabProv"></button>
+    <button type="button" class="ez-tab" role="tab" data-tab="health" aria-selected="false" data-ez="tabHealth"></button>
+    <button type="button" class="ez-tab" role="tab" data-tab="tools" aria-selected="false" data-ez="tabTools"></button>
+    <button type="button" class="ez-tab" role="tab" data-tab="save" aria-selected="false" data-ez="tabSave"></button>
+    <button type="button" class="ez-tab" role="tab" data-tab="mega" aria-selected="false">MEGABRAIN</button>
+    <button type="button" class="ez-tab" role="tab" data-tab="links" aria-selected="false" data-ez="tabLinks"></button>
+  </div>
+  <div class="ez-body" id="ez-body"></div>
+</aside>
+
+<script id="ez-app-js">
+(function(){
+"use strict";
+var LANG_KEY="eor-lang";
+var lang=(function(){try{var v=localStorage.getItem(LANG_KEY);if(v)return v;}catch(e){}return /^pt/i.test(navigator.language||"pt")?"pt":"en";})();
+document.documentElement.lang=lang==="pt"?"pt-BR":"en";
+
+/* ---------- textos da central de configuração ---------- */
+var T={
+ pt:{cfgBtn:"⚙ Configurar",cfgTitle:"Central de configuração",cfgSub:"Instalar, configurar e monitorar o OmniRoute",close:"Fechar",
+  tabStatus:"Status",tabLinks:"Atalhos",tabHealth:"Saúde dos combos",tabGuide:"Guia IA barata",
+  loading:"Carregando…",error:"Erro",
+  stEasy:"Easy-o-Route",stOmni:"OmniRoute",stKey:"Chave de gestão",stAuto:"Início automático",stNode:"Node.js",
+  up:"no ar",down:"fora do ar",yes:"sim",no:"não",na:"—",okKey:"válida",badKey:"inválida — rode o INICIAR de novo",
+  autoOn:"ativado",autoOff:"desativado (use ATIVAR-inicio-automatico.bat)",
+  openOmni:"Abrir OmniRoute",refresh:"Atualizar",
+  linksNote:"Cada botão abre a página certa do OmniRoute em uma nova aba.",
+  L:{home:["Painel","visão geral"],providers:["Provedores","conectar e testar contas"],free:["Provedores grátis","cotas gratuitas"],
+     combos:["Combos","fallback e roteamento"],keys:["Chaves de API","criar e revogar"],logs:["Logs","cada chamada"],
+     usage:["Uso","tokens e requisições"],costs:["Custos","quanto está gastando"],quota:["Cotas","limites por provedor"],
+     health:["Saúde","status do gateway"],cli:["Agentes CLI","Claude Code, Codex, Cursor…"],endpoint:["Endpoint","URL /v1 para suas ferramentas"],
+     playground:["Playground","testar modelos"],settings:["Configurações","senha, segurança, rede"]},
+  hNote:"Baseado nas últimas 500 chamadas. Remover modelos mortos acelera o fallback dos combos.",
+  vOk:"ok",vSlow:"lento",vFail:"falhando",vDead:"morto",vNodata:"sem dados",
+  test:"Testar",testAll:"Testar todos",remove:"Remover",confirm:"Confirmar?",removed:"removido",
+  testing:"testando…",noCombos:"Nenhum combo encontrado.",calls:"chamadas",
+  mNote:"Vários modelos respondem ao mesmo tempo e um juiz escreve a resposta final. Use o modelo “megabrain” nas suas ferramentas.",
+  mCost:"Custo: cada pergunta = modelos do painel + 1 juiz. Prefira modelos grátis no painel.",
+  mCurrent:"Configuração atual",mNone:"Ainda não criado.",mPanel:"Painel (2 a 8 modelos)",mJudge:"Juiz",mSearch:"Filtrar modelos…",
+  mSave:"Salvar MEGABRAIN",mSaved:"MEGABRAIN salvo.",mPick:"Escolha de 2 a 8 modelos e 1 juiz.",mTest:"Testar painel",
+  guideTitle:"Guia “IA barata de verdade”",
+  guidePending:"O conteúdo do guia será incluído aqui.",
+  langReload:"Trocando idioma…"},
+ en:{cfgBtn:"⚙ Configure",cfgTitle:"Configuration center",cfgSub:"Install, configure and monitor OmniRoute",close:"Close",
+  tabStatus:"Status",tabLinks:"Shortcuts",tabHealth:"Combo health",tabGuide:"Cheap AI guide",
+  loading:"Loading…",error:"Error",
+  stEasy:"Easy-o-Route",stOmni:"OmniRoute",stKey:"Management key",stAuto:"Auto start",stNode:"Node.js",
+  up:"online",down:"offline",yes:"yes",no:"no",na:"—",okKey:"valid",badKey:"invalid — run START again",
+  autoOn:"enabled",autoOff:"disabled (use ATIVAR-inicio-automatico.bat)",
+  openOmni:"Open OmniRoute",refresh:"Refresh",
+  linksNote:"Each button opens the matching OmniRoute page in a new tab.",
+  L:{home:["Dashboard","overview"],providers:["Providers","connect and test accounts"],free:["Free providers","free quotas"],
+     combos:["Combos","fallback and routing"],keys:["API keys","create and revoke"],logs:["Logs","every call"],
+     usage:["Usage","tokens and requests"],costs:["Costs","what you are spending"],quota:["Quotas","per-provider limits"],
+     health:["Health","gateway status"],cli:["CLI agents","Claude Code, Codex, Cursor…"],endpoint:["Endpoint","/v1 URL for your tools"],
+     playground:["Playground","try models"],settings:["Settings","password, security, network"]},
+  hNote:"Based on the last 500 calls. Removing dead models makes combo fallback faster.",
+  vOk:"ok",vSlow:"slow",vFail:"failing",vDead:"dead",vNodata:"no data",
+  test:"Test",testAll:"Test all",remove:"Remove",confirm:"Confirm?",removed:"removed",
+  testing:"testing…",noCombos:"No combos found.",calls:"calls",
+  mNote:"Several models answer in parallel and a judge writes the final answer. Use the “megabrain” model in your tools.",
+  mCost:"Cost: each question = panel models + 1 judge. Prefer free models in the panel.",
+  mCurrent:"Current setup",mNone:"Not created yet.",mPanel:"Panel (2 to 8 models)",mJudge:"Judge",mSearch:"Filter models…",
+  mSave:"Save MEGABRAIN",mSaved:"MEGABRAIN saved.",mPick:"Pick 2 to 8 models and 1 judge.",mTest:"Test panel",
+  guideTitle:"“Cheap AI for real” guide",
+  guidePending:"The guide content will be included here.",
+  langReload:"Switching language…"}
+};
+function t(k){return (T[lang]&&T[lang][k])||T.pt[k]||k;}
+
+/* ---------- tradução da interface original (PT -> EN) ---------- */
+var EN={
+"Gateway de IA":"AI Gateway","Topologia do provedor":"Provider topology","Escuro":"Dark","Médio":"Medium","Claro":"Light",
+"Ligado":"On","Automático":"Auto","Desligado":"Off","Modelos":"Models","Adicionar provedor":"Add provider",
+"Ida / Request":"Request","Volta / Response":"Response","Erro / Error":"Error","Monitor":"Monitor","Ativo":"Active","Recente":"Recent","Erro":"Error",
+"Sistema":"System","Memória":"Memory","Requisições":"Requests","Requisições recentes":"Recent requests","em tempo real":"live",
+"modo demonstração":"demo mode","Demonstração":"Demo","Dados reais":"Live data","Sem conexão":"Offline","Conectar OmniRoute":"Connect OmniRoute",
+"Lê o status real do gateway a cada 3 segundos.":"Reads the real gateway status every 3 seconds.","URL do status":"Status URL","Token (opcional)":"Token (optional)",
+"Conectar":"Connect","Desconectar":"Disconnect","Fechar":"Close","Colar JSON":"Paste JSON","Carregar arquivo .json":"Load .json file",
+"Importar da área de transferência":"Import from clipboard","Aplicar":"Apply","Não conseguiu conectar?":"Could not connect?","Diagnóstico":"Diagnostics",
+"Endpoint em uso:":"Endpoint in use:","Última resposta:":"Last response:","Provedores:":"Providers:","Campos reconhecidos:":"Recognized fields:",
+"Ver JSON bruto":"View raw JSON","Copiar":"Copy","Aguardando conexão.":"Waiting for connection.","Modelos roteados":"Routed models",
+"Modelos disponíveis por provedor instalado.":"Available models per installed provider.","Provedores ainda não instalados. Instale para conectar a rota.":"Providers not installed yet. Install to connect the route.",
+"Provedores disponíveis para instalar.":"Providers available to install.","Rota disponível":"Route available","Instalar":"Install","Nenhum modelo":"No models",
+"Todos os provedores já estão instalados.":"All providers are already installed.","Nenhum provedor instalado.":"No provider installed.",
+"Conexão iniciada":"Connection started","Desconectado":"Disconnected","Dados importados":"Data imported","Copiado":"Copied","Falha ao conectar":"Connection failed",
+"Conexão: simulada (sem OmniRoute)":"Connection: simulated (no OmniRoute)","Conexão: dados importados":"Connection: imported data",
+"Conexão: modo demonstração desativado":"Connection: demo mode off","Outros / Compatíveis":"Others / Compatible","Minimizar":"Minimize","Expandir":"Expand",
+"Minimizar painel":"Minimize panel","Expandir painel":"Expand panel","Tema":"Theme","Modo de operação":"Operation mode","Legenda":"Legend",
+"Buscar modelo":"Search model","Painel lateral":"Side panel","Métricas do Sistema":"System metrics","Requisições Recentes":"Recent requests",
+"Diagrama da topologia":"Topology diagram","Bearer token, se houver":"Bearer token, if any","Cole aqui a resposta JSON do endpoint":"Paste the endpoint JSON response here",
+"JSON da resposta do endpoint":"Endpoint JSON response","Simulação ativa. Os dados não vêm do OmniRoute.":"Simulation on. Data is not coming from OmniRoute.",
+"Detectado servidor local, procurando endpoint de status...":"Local server detected, looking for the status endpoint...",
+"Resposta recebida, mas sem campos reconhecidos.":"Response received, but no recognized fields.","standby":"standby","ok":"ok","erro":"error"};
+var RX=[
+ [/^(\d+) instalados · (\d+) ativo · (\d+) processando · (\d+) erro$/,"$1 installed · $2 active · $3 processing · $4 error"],
+ [/^(\d+) ativo · (\d+) erro$/,"$1 active · $2 error"],
+ [/^(\d+) erros?$/,"$1 errors"],[/^(\d+) reqs$/,"$1 reqs"],
+ [/^Dados reais de (.+)$/,"Live data from $1"],[/^Modo: Ligado$/,"Mode: On"],[/^Modo: Automático$/,"Mode: Auto"],[/^Modo: Desligado$/,"Mode: Off"],
+ [/^(.+) instalado$/,"$1 installed"],[/^(.+) removido$/,"$1 removed"],[/^Remover (.+)$/,"Remove $1"],
+ [/^(\d\d:\d\d:\d\d)\s+Dados atualizados do (.+)$/,"$1  Data updated from $2"],[/^(\d\d:\d\d:\d\d)\s+Iniciando polling de (.+)$/,"$1  Polling $2"],
+ [/^(\d\d:\d\d:\d\d)\s+Endpoint ativo: (.+)$/,"$1  Active endpoint: $2"],
+ [/^(\d\d:\d\d:\d\d)\s+Detectado servidor local, procurando endpoint de status\.\.\.$/,"$1  Local server detected, looking for the status endpoint..."],
+ [/^às (.+)$/,"at $1"],[/^fusion · (\d+) modelos \+ juiz$/,"fusion · $1 models + judge"]
+];
+function tr(s){
+  var k=s.trim(); if(!k) return null;
+  if(EN[k]) return s.replace(k,EN[k]);
+  for(var i=0;i<RX.length;i++){ if(RX[i][0].test(k)) return s.replace(k,k.replace(RX[i][0],RX[i][1])); }
+  return null;
+}
+function translateNode(root){
+  if(lang!=="en"||!root) return;
+  if(root.nodeType===3){ var v=tr(root.nodeValue); if(v!==null&&v!==root.nodeValue) root.nodeValue=v; return; }
+  if(root.nodeType!==1||root.tagName==="SCRIPT"||root.tagName==="STYLE") return;
+  ["placeholder","aria-label","title"].forEach(function(a){var x=root.getAttribute&&root.getAttribute(a); if(x){var y=tr(x); if(y!==null&&y!==x) root.setAttribute(a,y);}});
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT); var n;
+  while((n=w.nextNode())){
+    if(n.nodeType===3){ var p=n.parentElement; if(p&&(p.tagName==="SCRIPT"||p.tagName==="STYLE")) continue; var v2=tr(n.nodeValue); if(v2!==null&&v2!==n.nodeValue) n.nodeValue=v2; }
+    else ["placeholder","aria-label","title"].forEach(function(a){var x=n.getAttribute(a); if(x){var y=tr(x); if(y!==null&&y!==x) n.setAttribute(a,y);}});
+  }
+}
+function startTranslator(){
+  if(lang!=="en") return;
+  translateNode(document.body);
+  var busy=false;
+  new MutationObserver(function(ms){
+    if(busy) return; busy=true;
+    try{ ms.forEach(function(m){ if(m.type==="characterData") translateNode(m.target); else if(m.type==="attributes") translateNode(m.target); else m.addedNodes.forEach(translateNode); }); }
+    finally{ busy=false; }
+  }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
+}
+
+/* ---------- helpers ---------- */
+function $(s,r){return (r||document).querySelector(s);}
+function el(tag,attrs,kids){var e=document.createElement(tag);attrs=attrs||{};for(var k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="cls")e.className=attrs[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)e.appendChild(typeof c==="string"?document.createTextNode(c):c);});return e;}
+function api(path,body){
+  var o=body?{method:"POST",headers:{"content-type":"application/json","x-easy-o-route":"1"},body:JSON.stringify(body)}:{headers:{"x-easy-o-route":"1"}};
+  return fetch(path,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j;});});
+}
+var INFO=null;
+function omniUrl(p){return ((INFO&&INFO.omniUrl)||"http://localhost:20128")+p;}
+function msg(box,text,kind){box.textContent=text;box.className="ez-msg "+(kind==="err"?"ez-dead":kind==="ok"?"ez-ok":"");}
+
+/* ---------- topbar ---------- */
+function mountTopbar(){
+  var actions=$(".topbar .actions"); if(!actions) return;
+  var cfg=el("button",{type:"button",cls:"primary-btn",id:"ez-open",text:t("cfgBtn"),onclick:function(){openPanel("guide");}});
+  var lg=el("div",{cls:"ez-lang",role:"group","aria-label":"Idioma / Language"},[
+    el("button",{type:"button",text:"PT","aria-pressed":String(lang==="pt"),cls:lang==="pt"?"active":"",onclick:function(){setLang("pt");}}),
+    el("button",{type:"button",text:"EN","aria-pressed":String(lang==="en"),cls:lang==="en"?"active":"",onclick:function(){setLang("en");}})
+  ]);
+  var add=$("#btn-add"); if(add) add.style.display="none"; // instalar provedor de verdade é no OmniRoute (aba Atalhos)
+  actions.insertBefore(cfg,actions.firstChild); actions.insertBefore(lg,actions.firstChild);
+  // dicas antigas de conexão manual não se aplicam com a ponte
+  ["help-sec","net-warn"].forEach(function(id){var x=document.getElementById(id); if(x) x.style.display="none";});
+}
+function setLang(l){ if(l===lang) return; try{localStorage.setItem(LANG_KEY,l);}catch(e){} location.reload(); }
+
+/* ---------- painel ---------- */
+var current="guide";
+function openPanel(tab){ $("#ez-panel").classList.add("open"); show(tab||current); }
+function closePanel(){ $("#ez-panel").classList.remove("open"); }
+function show(tab){
+  current=tab;
+  document.querySelectorAll(".ez-tab").forEach(function(b){b.setAttribute("aria-selected",String(b.getAttribute("data-tab")===tab));});
+  var body=$("#ez-body"); body.innerHTML=""; body.appendChild(el("p",{cls:"ez-note",text:t("loading")}));
+  ({status:renderStatus,links:renderLinks,health:renderHealth,mega:renderMega,guide:renderGuide,prov:renderProv,tools:renderTools,save:renderSave}[tab]||renderGuide)(body);
+}
+function fail(body,e){ body.innerHTML=""; body.appendChild(el("div",{cls:"ez-warn",text:t("error")+": "+e.message})); }
+
+function renderStatus(body){
+  api("/api/ez/info").then(function(i){
+    INFO=i; body.innerHTML="";
+    var rows=[[t("stEasy"),"v"+i.version],[t("stOmni"),(i.omniUp?t("up"):t("down"))+(i.omniVersion?" · v"+i.omniVersion:""),i.omniUp?"ez-ok":"ez-dead"],
+      [t("stKey"),i.keyOk?t("okKey"):t("badKey"),i.keyOk?"ez-ok":"ez-dead"],
+      [t("stAuto"),i.autostart===null?t("na"):(i.autostart?t("autoOn"):t("autoOff")),i.autostart?"ez-ok":"ez-nodata"],[t("stNode"),"v"+i.node]];
+    var sec=el("div",{cls:"ez-sec"});
+    rows.forEach(function(r){sec.appendChild(el("div",{cls:"ez-row"},[el("span",{cls:"k",text:r[0]}),el("span",{cls:r[2]||"",text:r[1]})]));});
+    body.appendChild(sec);
+    body.appendChild(el("div",{cls:"ez-actions"},[
+      el("a",{cls:"ez-btn primary",href:omniUrl("/dashboard"),target:"_blank",rel:"noopener",text:t("openOmni")}),
+      el("button",{type:"button",cls:"ez-btn",text:t("refresh"),onclick:function(){show("status");}}),
+      el("a",{cls:"ez-btn",href:"https://github.com/ferpa2505-art/easy-o-route",target:"_blank",rel:"noopener",text:"GitHub"})
+    ]));
+  }).catch(function(e){fail(body,e);});
+}
+
+var LINKS=[["home","/dashboard"],["providers","/dashboard/providers"],["free","/dashboard/free-tiers"],["combos","/dashboard/combos"],
+ ["keys","/dashboard/api-manager"],["logs","/dashboard/logs"],["usage","/dashboard/usage"],["costs","/dashboard/costs"],["quota","/dashboard/quota"],
+ ["health","/dashboard/health"],["cli","/dashboard/cli-agents"],["endpoint","/dashboard/endpoint"],["playground","/dashboard/playground"],["settings","/dashboard/settings"]];
+function renderLinks(body){
+  var go=function(){
+    body.innerHTML=""; body.appendChild(el("p",{cls:"ez-note",text:t("linksNote")}));
+    var g=el("div",{cls:"ez-grid"});
+    LINKS.forEach(function(l){var lab=t("L")[l[0]]; g.appendChild(el("a",{cls:"ez-link",href:omniUrl(l[1]),target:"_blank",rel:"noopener"},[lab[0],el("small",{text:lab[1]})]));});
+    body.appendChild(g);
+  };
+  if(INFO) go(); else api("/api/ez/info").then(function(i){INFO=i;go();}).catch(function(){go();});
+}
+
+var VCLS={ok:"ez-ok",slow:"ez-slow",failing:"ez-fail",dead:"ez-dead",nodata:"ez-nodata"};
+var VTXT={ok:"vOk",slow:"vSlow",failing:"vFail",dead:"vDead",nodata:"vNodata"};
+function renderHealth(body){
+  api("/api/ez/health").then(function(list){
+    body.innerHTML=""; body.appendChild(el("p",{cls:"ez-note",text:t("hNote")}));
+    if(!list.length){body.appendChild(el("p",{cls:"ez-note",text:t("noCombos")}));return;}
+    list.forEach(function(c){
+      var box=el("div",{cls:"ez-combo"}); var note=el("div",{cls:"ez-msg"});
+      var tAll=el("button",{type:"button",cls:"ez-btn small",text:t("testAll")});
+      var orgB=el("button",{type:"button",cls:"ez-btn small primary",text:t("organize"),onclick:function(){organizeUI(c,box);}});
+      box.appendChild(el("div",{cls:"ez-combo-h"},[el("b",{text:c.name+"  "},[el("span",{cls:"ez-pill ez-nodata",text:c.strategy})]),el("span",{style:"display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"},[orgB,tAll])]));
+      var cells={};
+      c.models.forEach(function(m){
+        var res=el("span",{cls:"meta"});
+        var meta=(m.n?(m.ok+"/"+m.n+" "+t("calls")+(m.avgMs?" · "+(m.avgMs/1000).toFixed(1)+"s":"")):"")+(m.ctx?" · "+t("ctx")+" "+Math.round(m.ctx/1000)+"k"+(m.smallCtx?" ⚠":""):"")+(m.paid?" · "+t("paidTag"):"");
+        var testB=el("button",{type:"button",cls:"ez-btn small",text:t("test")});
+        var acts=el("span",{},[testB]);
+        if(m.verdict==="dead"||m.verdict==="failing"||m.smallCtx){
+          var rm=el("button",{type:"button",cls:"ez-btn small danger",text:t("remove")});
+          rm.addEventListener("click",function(){
+            if(rm.dataset.armed!=="1"){rm.dataset.armed="1";rm.textContent=t("confirm");setTimeout(function(){rm.dataset.armed="";rm.textContent=t("remove");},4000);return;}
+            rm.disabled=true;
+            api("/api/ez/combo-remove",{comboId:c.id,model:m.model}).then(function(){row.style.opacity=".4";rm.textContent=t("removed");}).catch(function(e){msg(note,e.message,"err");rm.disabled=false;});
+          });
+          acts.appendChild(document.createTextNode(" ")); acts.appendChild(rm);
+        }
+        var row=el("div",{cls:"ez-m"},[el("div",{},[el("code",{text:m.model}),el("div",{cls:"meta",text:meta}),res]),el("span",{cls:"ez-pill "+VCLS[m.verdict],text:t(VTXT[m.verdict])}),acts]);
+        cells[m.model]=res;
+        testB.addEventListener("click",function(){testB.disabled=true;res.textContent=" "+t("testing");api("/api/ez/test",{models:[m.model]}).then(function(r){var x=r[0];res.textContent=" → "+x.status+" · "+(x.ms/1000).toFixed(1)+"s";res.className="meta "+(x.status===200?"ez-ok":"ez-dead");}).catch(function(e){res.textContent=" "+e.message;}).finally(function(){testB.disabled=false;});});
+        box.appendChild(row);
+      });
+      tAll.addEventListener("click",function(){
+        tAll.disabled=true; var ms=c.models.map(function(m){return m.model;}).slice(0,12);
+        ms.forEach(function(id){cells[id].textContent=" "+t("testing");});
+        api("/api/ez/test",{models:ms}).then(function(r){r.forEach(function(x){var cell=cells[x.model];if(!cell)return;cell.textContent=" → "+x.status+" · "+(x.ms/1000).toFixed(1)+"s";cell.className="meta "+(x.status===200?"ez-ok":"ez-dead");});}).catch(function(e){msg(note,e.message,"err");}).finally(function(){tAll.disabled=false;});
+      });
+      box.appendChild(note); body.appendChild(box);
+    });
+  }).catch(function(e){fail(body,e);});
+}
+
+function renderMega(body){
+  Promise.all([api("/api/ez/models"),api("/api/status")]).then(function(r){
+    var by=r[0], mb=(r[1]&&r[1].megabrain)||{exists:false};
+    body.innerHTML="";
+    body.appendChild(el("p",{cls:"ez-note",text:t("mNote")}));
+    body.appendChild(el("div",{cls:"ez-warn",text:t("mCost")}));
+    var cur=el("div",{cls:"ez-sec"},[el("h3",{text:t("mCurrent")})]);
+    cur.appendChild(el("p",{cls:"ez-note",text:mb.exists?("fusion · "+mb.size+" · "+t("mJudge")+": "+(mb.judge||"—")):t("mNone")}));
+    body.appendChild(cur);
+    var sec=el("div",{cls:"ez-sec"},[el("h3",{text:t("mPanel")})]);
+    var filter=el("input",{cls:"ez-input",type:"search",placeholder:t("mSearch"),"aria-label":t("mSearch")});
+    var list=el("div",{cls:"ez-mlist"}); var judge=el("select",{cls:"ez-input","aria-label":t("mJudge")});
+    judge.appendChild(el("option",{value:"",text:"—"}));
+    Object.keys(by).sort().forEach(function(owner){
+      list.appendChild(el("div",{cls:"grp",text:owner}));
+      by[owner].forEach(function(id){
+        list.appendChild(el("label",{"data-id":id.toLowerCase()},[el("input",{type:"checkbox",value:id}),el("code",{text:id})]));
+        judge.appendChild(el("option",{value:id,text:id}));
+      });
+    });
+    filter.addEventListener("input",function(){var q=filter.value.toLowerCase();list.querySelectorAll("label").forEach(function(l){l.style.display=l.getAttribute("data-id").indexOf(q)>=0?"":"none";});});
+    sec.appendChild(filter); sec.appendChild(list);
+    sec.appendChild(el("h3",{text:t("mJudge"),style:"margin-top:12px"})); sec.appendChild(judge);
+    var out=el("div",{cls:"ez-msg"});
+    var save=el("button",{type:"button",cls:"ez-btn primary",text:t("mSave")});
+    var test=el("button",{type:"button",cls:"ez-btn",text:t("mTest")});
+    function picked(){return Array.prototype.map.call(list.querySelectorAll("input:checked"),function(i){return i.value;});}
+    save.addEventListener("click",function(){
+      var p=picked(); if(p.length<2||p.length>8||!judge.value){msg(out,t("mPick"),"err");return;}
+      save.disabled=true; api("/api/ez/megabrain",{panel:p,judge:judge.value}).then(function(){msg(out,t("mSaved"),"ok");}).catch(function(e){msg(out,e.message,"err");}).finally(function(){save.disabled=false;});
+    });
+    test.addEventListener("click",function(){
+      var p=picked(); if(judge.value) p=p.concat([judge.value]); if(!p.length){msg(out,t("mPick"),"err");return;}
+      test.disabled=true; msg(out,t("testing"));
+      api("/api/ez/test",{models:p}).then(function(r){out.className="ez-msg";out.textContent=r.map(function(x){return (x.status===200?"✔ ":"✖ ")+x.model+" ("+x.status+", "+(x.ms/1000).toFixed(1)+"s)";}).join("\n");out.style.whiteSpace="pre-line";}).catch(function(e){msg(out,e.message,"err");}).finally(function(){test.disabled=false;});
+    });
+    sec.appendChild(el("div",{cls:"ez-actions"},[save,test])); sec.appendChild(out);
+    body.appendChild(sec);
+  }).catch(function(e){fail(body,e);});
+}
+
+/* ---------- método "IA Barata de Verdade" ---------- */
+Object.assign(T.pt,{tabGuide:"Começar",tabProv:"Provedores",tabTools:"Ferramentas",tabSave:"Economia",tabHealth:"Combos",
+  gold:"Regra de ouro: IAs gratuitas na frente da fila e as pagas por último. O dinheiro só sai quando todo o resto falha.",
+  ckTitle:"Checklist (marca sozinho o que dá para conferir)",
+  ck:["OmniRoute instalado e abrindo","Senha padrão do painel trocada","Início automático ativado","Pelo menos 3 provedores gratuitos conectados e testados","Combo com gratuitos na frente e pagos por último (estratégia priority)","Teto de saldo pequeno em todo provedor pago","Uma pergunta real feita pelo combo","Ferramenta ligada ao OmniRoute (ou atalho claude-eco)","Primeiros números anotados (aba Economia)","Nunca colei uma chave em chat, grupo ou print"],
+  planTitle:"Plano de 30 dias",plan:["Semana 1: instalar e conectar 3 provedores (aba Provedores)","Semana 2: montar o combo e ligar uma ferramenta (abas Combos e Ferramentas)","Semana 3: medir e comparar (aba Economia)","Semana 4: tirar o que falha e reordenar (botão Organizar pela Regra de Ouro)"],
+  bookNote:"Método do livro “IA Barata de Verdade”, de Fernando Paulino.",book:"Conhecer o livro",
+  warnWeb:"Provedores por cookie/conta pessoal (“web”) podem violar os termos de uso e bloquear sua conta: ",warnExp:"Conexões com erro ou expiradas: ",
+  pNote:"Comece com três: Mistral, NVIDIA e Gemini. Crie a conta digitando o endereço no navegador (nunca por anúncio), gere a chave e cole só no OmniRoute.",
+  pCols:["Provedor","Onde criar a chave","O que esperar"],
+  P:[["Mistral","console.mistral.ai","Rápido e bom em código."],["NVIDIA","build.nvidia.com","Modelos gigantes e gratuitos; pode ser lento."],["Gemini","aistudio.google.com","Textos longos, cota diária."],["Groq","console.groq.com","Muito rápido, mas recusa pedidos grandes: deixe no fim."],["Cloudflare","dash.cloudflare.com","Reserva. Pede ID da conta e token."],["OpenRouter","openrouter.ai","Variedade, limite diário baixo."],["Ollama Cloud","ollama.com","Plano gratuito limitado."],["DeepSeek","platform.deepseek.com","Pago e barato. Saldo pequeno; esfria ~5 min no início."]],
+  pOpen:"Abrir Provedores no OmniRoute",pFree:"Ver provedores grátis",pActive:"Conexões ativas",
+  organize:"Organizar pela Regra de Ouro",apply:"Aplicar nova ordem",cancel:"Cancelar",noChange:"A ordem já segue a Regra de Ouro.",applied:"Nova ordem aplicada.",
+  why:{dead:"morto (sai)",smallCtx:"contexto < 100 mil (sai)",paid:"pago → fim",big:"recusa pedido grande → perto do fim",slow:"lento → fim",failing:"instável → fim",ok:"ok"},
+  ctx:"contexto",paidTag:"pago",fixedOrder:"Estratégia sem fila (fusion/pipeline): só removo os mortos.",
+  tNote:"Toda ferramenta precisa de três dados. Troque só estes:",tUrl:"URL base (formato OpenAI)",tKey:"Chave de API",tKeyV:"uma chave NORMAL criada no OmniRoute (não a manage)",tModel:"Modelo",
+  tClaude:"Claude Code: atalho de um clique",tClaudeNote:"Sem /v1 no endereço (o Claude Code acrescenta sozinho). Salve sua chave em %USERPROFILE%\\.omniroute\\claude-COMBO.key e coloque o .cmd numa pasta do PATH.",
+  tDl:"Baixar atalho",tDesk:"O app Claude Desktop não aceita trocar o endereço: use o Claude Code no terminal.",tDep:"Se o OmniRoute estiver desligado, a ferramenta falha. Mantenha o início automático.",
+  sNote:"Mesmo uso, cenários diferentes, preço de tabela. O custo de tabela do painel não é dinheiro que saiu do bolso.",sRange:"Período",
+  sIn:"Tokens de entrada",sOut:"Tokens de saída",sReq:"Requisições",sTable:"Custo de tabela (painel)",sReal:"Seu gasto real no período (US$)",
+  sCache:"Leituras em cache (%)",sScen:"O mesmo uso pago em cada modelo",sYou:"Você pagou",sSaved:"Diferença",
+  sPrices:"Preços por milhão de tokens (edite se mudarem). Padrão: tabela oficial consultada em 31/10/2026.",sRules:"Compare o mesmo uso, mostre a hipótese do cache e lembre: qualidade e tempo não são iguais."});
+Object.assign(T.en,{tabGuide:"Start",tabProv:"Providers",tabTools:"Tools",tabSave:"Savings",tabHealth:"Combos",
+  gold:"Golden rule: free AIs at the front of the queue and paid ones last. Money only leaves when everything else fails.",
+  ckTitle:"Checklist (auto-checks what it can)",
+  ck:["OmniRoute installed and opening","Default dashboard password changed","Auto start enabled","At least 3 free providers connected and tested","Combo with free first and paid last (priority strategy)","Small balance cap on every paid provider","One real question sent through the combo","Tool connected to OmniRoute (or claude-eco shortcut)","First numbers written down (Savings tab)","Never pasted a key in a chat, group or screenshot"],
+  planTitle:"30-day plan",plan:["Week 1: install and connect 3 providers (Providers tab)","Week 2: build the combo and connect a tool (Combos and Tools tabs)","Week 3: measure and compare (Savings tab)","Week 4: drop what fails and reorder (Organize by the Golden Rule button)"],
+  bookNote:"Method from the book “IA Barata de Verdade” (Cheap AI for Real), by Fernando Paulino.",book:"About the book",
+  warnWeb:"Cookie/personal-account (“web”) providers may break terms of use and get your account blocked: ",warnExp:"Connections with errors or expired: ",
+  pNote:"Start with three: Mistral, NVIDIA and Gemini. Create the account by typing the address (never via ads), generate the key and paste it only into OmniRoute.",
+  pCols:["Provider","Where to get the key","What to expect"],
+  P:[["Mistral","console.mistral.ai","Fast and good at code."],["NVIDIA","build.nvidia.com","Huge free models; can be slow."],["Gemini","aistudio.google.com","Long texts, daily quota."],["Groq","console.groq.com","Very fast but rejects large requests: keep it last."],["Cloudflare","dash.cloudflare.com","Backup. Needs account ID and token."],["OpenRouter","openrouter.ai","Variety, low daily limit."],["Ollama Cloud","ollama.com","Limited free plan."],["DeepSeek","platform.deepseek.com","Paid and cheap. Small balance; ~5 min cooldown at first."]],
+  pOpen:"Open Providers in OmniRoute",pFree:"See free providers",pActive:"Active connections",
+  organize:"Organize by the Golden Rule",apply:"Apply new order",cancel:"Cancel",noChange:"Order already follows the Golden Rule.",applied:"New order applied.",
+  why:{dead:"dead (removed)",smallCtx:"context < 100k (removed)",paid:"paid → last",big:"rejects large requests → near the end",slow:"slow → end",failing:"unstable → end",ok:"ok"},
+  ctx:"context",paidTag:"paid",fixedOrder:"Strategy without a queue (fusion/pipeline): only dead models are removed.",
+  tNote:"Every tool needs three values. Change only these:",tUrl:"Base URL (OpenAI format)",tKey:"API key",tKeyV:"a NORMAL key created in OmniRoute (not the manage one)",tModel:"Model",
+  tClaude:"Claude Code: one-click shortcut",tClaudeNote:"No /v1 in the address (Claude Code adds it). Save your key in %USERPROFILE%\\.omniroute\\claude-COMBO.key and put the .cmd in a PATH folder.",
+  tDl:"Download shortcut",tDesk:"The Claude Desktop app does not allow changing the address: use Claude Code in the terminal.",tDep:"If OmniRoute is off, the tool fails. Keep auto start on.",
+  sNote:"Same usage, different scenarios, list prices. The dashboard's table cost is not money that left your pocket.",sRange:"Period",
+  sIn:"Input tokens",sOut:"Output tokens",sReq:"Requests",sTable:"Table cost (dashboard)",sReal:"Your real spend in the period (US$)",
+  sCache:"Cache reads (%)",sScen:"The same usage paid on each model",sYou:"You paid",sSaved:"Difference",
+  sPrices:"Prices per million tokens (edit if they change). Default: official price list checked on 31/10/2026.",sRules:"Compare the same usage, show the cache assumption and remember: quality and speed are not the same."});
+
+var BOOK_URL=""; // link de venda do livro. Vazio = botão escondido.
+function ckSaved(){try{return JSON.parse(localStorage.getItem("eor-ck")||"{}");}catch(e){return {};}}
+function renderGuide(body){
+  Promise.all([api("/api/ez/info"),api("/api/ez/overview")]).then(function(r){
+    var i=r[0],o=r[1]; INFO=i; body.innerHTML="";
+    body.appendChild(el("div",{cls:"ez-warn",text:t("gold")}));
+    if(o.webProviders&&o.webProviders.length) body.appendChild(el("div",{cls:"ez-warn",text:t("warnWeb")+o.webProviders.join(", ")}));
+    if(o.expired&&o.expired.length) body.appendChild(el("div",{cls:"ez-warn",text:t("warnExp")+o.expired.join(", ")}));
+    var auto=[i.omniUp,null,o.autostart===true,o.providersFreeish>=3,o.priorityCombos>0,null,o.comboTraffic,o.comboTraffic,null,null];
+    var saved=ckSaved(); var sec=el("div",{cls:"ez-sec"},[el("h3",{text:t("ckTitle")})]);
+    t("ck").forEach(function(label,idx){
+      var a=auto[idx]; var cb=el("input",{type:"checkbox"}); cb.checked=a===true||!!saved[idx]; if(a===true) cb.disabled=true;
+      cb.addEventListener("change",function(){var sv=ckSaved(); sv[idx]=cb.checked; try{localStorage.setItem("eor-ck",JSON.stringify(sv));}catch(e){}});
+      sec.appendChild(el("label",{cls:"ez-row",style:"justify-content:flex-start;cursor:pointer"},[cb,el("span",{text:label+(a===true?" ✓":"")})]));
+    });
+    body.appendChild(sec);
+    var plan=el("div",{cls:"ez-sec ez-guide"},[el("h3",{text:t("planTitle")})]); var ol=el("ol");
+    t("plan").forEach(function(x){ol.appendChild(el("li",{text:x}));}); plan.appendChild(ol); body.appendChild(plan);
+    var foot=el("p",{cls:"ez-note",text:t("bookNote")+" "}); if(BOOK_URL) foot.appendChild(el("a",{href:BOOK_URL,target:"_blank",rel:"noopener",text:t("book"),style:"color:#fbbf24"}));
+    body.appendChild(foot);
+  }).catch(function(e){fail(body,e);});
+}
+
+function renderProv(body){
+  api("/api/ez/overview").then(function(o){
+    body.innerHTML="";
+    body.appendChild(el("p",{cls:"ez-note",text:t("pNote")}));
+    body.appendChild(el("div",{cls:"ez-row"},[el("span",{cls:"k",text:t("pActive")}),el("b",{cls:o.providersActive>=3?"ez-ok":"ez-slow",text:String(o.providersActive)})]));
+    var tb=el("div",{cls:"ez-sec"}), c=t("pCols");
+    tb.appendChild(el("div",{cls:"ez-m",style:"grid-template-columns:110px 1fr;font-weight:600"},[el("span",{text:c[0]}),el("span",{text:c[1]+" · "+c[2]})]));
+    t("P").forEach(function(r){tb.appendChild(el("div",{cls:"ez-m",style:"grid-template-columns:110px 1fr"},[el("b",{text:r[0]}),el("div",{},[el("code",{text:r[1]}),el("div",{cls:"meta",text:r[2]})])]));});
+    body.appendChild(tb);
+    if(o.webProviders&&o.webProviders.length) body.appendChild(el("div",{cls:"ez-warn",text:t("warnWeb")+o.webProviders.join(", ")}));
+    body.appendChild(el("div",{cls:"ez-actions"},[
+      el("a",{cls:"ez-btn primary",href:omniUrl("/dashboard/providers"),target:"_blank",rel:"noopener",text:t("pOpen")}),
+      el("a",{cls:"ez-btn",href:omniUrl("/dashboard/free-tiers"),target:"_blank",rel:"noopener",text:t("pFree")})]));
+  }).catch(function(e){fail(body,e);});
+}
+
+function organizeUI(c,box){
+  var old=box.querySelector(".ez-org"); if(old) old.remove();
+  var out=el("div",{cls:"ez-sec ez-org",style:"margin-top:8px"}); box.appendChild(out); out.textContent=t("loading");
+  api("/api/ez/organize",{comboId:c.id,apply:false}).then(function(pr){
+    out.innerHTML="";
+    if(!pr.reordered) out.appendChild(el("p",{cls:"ez-note",text:t("fixedOrder")}));
+    if(!pr.changed){out.appendChild(el("p",{cls:"ez-msg ez-ok",text:t("noChange")}));return;}
+    var W=t("why");
+    pr.after.forEach(function(x,i){out.appendChild(el("div",{cls:"ez-m",style:"grid-template-columns:22px 1fr auto"},[el("span",{cls:"meta",text:String(i+1)}),el("code",{text:x.model}),el("span",{cls:"meta",text:x.why==="ok"?"":W[x.why]})]));});
+    pr.remove.forEach(function(x){out.appendChild(el("div",{cls:"ez-m",style:"grid-template-columns:22px 1fr auto;opacity:.65"},[el("span",{cls:"ez-dead",text:"✖"}),el("code",{text:x.model,style:"text-decoration:line-through"}),el("span",{cls:"meta ez-dead",text:W[x.why]})]));});
+    var note=el("div",{cls:"ez-msg"}), ap=el("button",{type:"button",cls:"ez-btn primary small",text:t("apply")}), cn=el("button",{type:"button",cls:"ez-btn small",text:t("cancel"),onclick:function(){out.remove();}});
+    ap.addEventListener("click",function(){ap.disabled=true;api("/api/ez/organize",{comboId:c.id,apply:true}).then(function(){msg(note,t("applied"),"ok");setTimeout(function(){show("health");},1200);}).catch(function(e){msg(note,e.message,"err");ap.disabled=false;});});
+    out.appendChild(el("div",{cls:"ez-actions"},[ap,cn])); out.appendChild(note);
+  }).catch(function(e){out.textContent=e.message;out.className="ez-msg ez-dead";});
+}
+
+function cmdFor(combo){
+  var v=["ANTHROPIC_MODEL","ANTHROPIC_DEFAULT_OPUS_MODEL","ANTHROPIC_DEFAULT_SONNET_MODEL","ANTHROPIC_DEFAULT_HAIKU_MODEL","ANTHROPIC_SMALL_FAST_MODEL","CLAUDE_CODE_SUBAGENT_MODEL"];
+  return ["@echo off","setlocal",
+    "set \"KEYFILE=%USERPROFILE%\\.omniroute\\claude-"+combo+".key\"",
+    "if not exist \"%KEYFILE%\" (echo Crie o arquivo %KEYFILE% com a sua chave do OmniRoute. & exit /b 1)",
+    "set /p ANTHROPIC_AUTH_TOKEN=<\"%KEYFILE%\"","set \"ANTHROPIC_API_KEY=\"",
+    "set \"ANTHROPIC_BASE_URL="+omniUrl("")+"\""]
+    .concat(v.map(function(x){return "set \""+x+"=combo/"+combo+"\"";}))
+    .concat(["set \"CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000\"","claude %*","endlocal",""]).join("\r\n");
+}
+function shFor(combo){
+  return ["#!/usr/bin/env bash","KEYFILE=\"$HOME/.omniroute/claude-"+combo+".key\"",
+    "[ -f \"$KEYFILE\" ] || { echo \"Crie $KEYFILE com a sua chave do OmniRoute.\"; exit 1; }",
+    "export ANTHROPIC_AUTH_TOKEN=\"$(cat \"$KEYFILE\")\"","unset ANTHROPIC_API_KEY","export ANTHROPIC_BASE_URL=\""+omniUrl("")+"\"",
+    "for v in ANTHROPIC_MODEL ANTHROPIC_DEFAULT_OPUS_MODEL ANTHROPIC_DEFAULT_SONNET_MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL ANTHROPIC_SMALL_FAST_MODEL CLAUDE_CODE_SUBAGENT_MODEL; do export \"$v=combo/"+combo+"\"; done",
+    "export CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000","exec claude \"$@\"",""].join("\n");
+}
+function download(name,text){var a=el("a",{href:URL.createObjectURL(new Blob([text],{type:"text/plain"})),download:name});document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function renderTools(body){
+  api("/api/ez/overview").then(function(o){
+    body.innerHTML="";
+    var combos=(o.combos||[]).length?o.combos:["economico"];
+    var sel=el("select",{cls:"ez-input","aria-label":t("tModel"),style:"width:auto"}); combos.forEach(function(c){sel.appendChild(el("option",{value:c,text:"combo/"+c}));});
+    body.appendChild(el("p",{cls:"ez-note",text:t("tNote")}));
+    var tb=el("div",{cls:"ez-sec"});
+    [[t("tUrl"),el("code",{text:omniUrl("/v1")})],[t("tKey"),el("span",{cls:"meta",text:t("tKeyV")})],[t("tModel"),sel]].forEach(function(r){tb.appendChild(el("div",{cls:"ez-row"},[el("span",{cls:"k",text:r[0]}),r[1]]));});
+    body.appendChild(tb);
+    var cc=el("div",{cls:"ez-sec"},[el("h3",{text:t("tClaude")}),el("p",{cls:"ez-note",text:t("tClaudeNote")})]);
+    var pre=el("pre",{cls:"log",style:"max-height:180px;white-space:pre-wrap;font-size:10px"});
+    var upd=function(){pre.textContent=cmdFor(sel.value);}; sel.addEventListener("change",upd); upd();
+    cc.appendChild(pre);
+    cc.appendChild(el("div",{cls:"ez-actions"},[
+      el("button",{type:"button",cls:"ez-btn primary small",text:t("tDl")+" (.cmd)",onclick:function(){download("claude-"+sel.value+".cmd",cmdFor(sel.value));}}),
+      el("button",{type:"button",cls:"ez-btn small",text:t("tDl")+" (Mac/Linux)",onclick:function(){download("claude-"+sel.value,shFor(sel.value));}}),
+      el("a",{cls:"ez-btn small",href:omniUrl("/dashboard/cli-agents"),target:"_blank",rel:"noopener",text:t("L").cli[0]})]));
+    cc.appendChild(el("div",{cls:"ez-warn",text:t("tDesk")+" "+t("tDep")}));
+    body.appendChild(cc);
+  }).catch(function(e){fail(body,e);});
+}
+
+// [nome, US$/milhão entrada, US$/milhão saída, fator do cache sobre a entrada]
+var PRICES_DEF=[["Haiku 5.5",0.10,0.50,0.10],["Sonnet 5.5",2,10,0.05],["Opus 5.5",4,20,0.05]];
+function renderSave(body){
+  var range=(function(){try{return localStorage.getItem("eor-range")||"30d";}catch(e){return "30d";}})();
+  api("/api/ez/usage?range="+range).then(function(u){
+    body.innerHTML="";
+    body.appendChild(el("p",{cls:"ez-note",text:t("sNote")}));
+    var loc=lang==="pt"?"pt-BR":"en-US";
+    var nf=function(n){return new Intl.NumberFormat(loc).format(n);};
+    var usd=function(n){return "US$ "+new Intl.NumberFormat(loc,{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);};
+    var rs=el("select",{cls:"ez-input","aria-label":t("sRange"),style:"width:auto"});
+    ["1d","7d","30d","90d"].forEach(function(r){var o=el("option",{value:r,text:r}); if(r===u.range) o.selected=true; rs.appendChild(o);});
+    rs.addEventListener("change",function(){try{localStorage.setItem("eor-range",rs.value);}catch(e){} show("save");});
+    var st=el("div",{cls:"ez-sec"});
+    [[t("sRange"),rs],[t("sReq"),el("b",{text:nf(u.totalRequests)})],[t("sIn"),el("b",{text:nf(u.promptTokens)})],[t("sOut"),el("b",{text:nf(u.completionTokens)})],[t("sTable"),el("span",{cls:"meta",text:usd(u.tableCost)})]]
+      .forEach(function(r){st.appendChild(el("div",{cls:"ez-row"},[el("span",{cls:"k",text:r[0]}),r[1]]));});
+    body.appendChild(st);
+    var saved={}; try{saved=JSON.parse(localStorage.getItem("eor-save")||"{}");}catch(e){}
+    var real=el("input",{cls:"ez-input",type:"number",min:"0",step:"0.01",value:String(saved.real!=null?saved.real:0),style:"width:110px","aria-label":t("sReal")});
+    var cache=el("input",{cls:"ez-input",type:"number",min:"0",max:"100",step:"5",value:String(saved.cache!=null?saved.cache:90),style:"width:80px","aria-label":t("sCache")});
+    body.appendChild(el("div",{cls:"ez-sec"},[el("div",{cls:"ez-row"},[el("span",{cls:"k",text:t("sReal")}),real]),el("div",{cls:"ez-row"},[el("span",{cls:"k",text:t("sCache")}),cache])]));
+    var prices=Array.isArray(saved.prices)?saved.prices:PRICES_DEF.map(function(p){return p.slice();});
+    var res=el("div",{cls:"ez-sec"},[el("h3",{text:t("sScen")})]); body.appendChild(res);
+    var list=el("div"); res.appendChild(list);
+    var pt=el("div",{cls:"ez-sec"},[el("h3",{text:t("sPrices")})]); body.appendChild(pt);
+    function persist(){try{localStorage.setItem("eor-save",JSON.stringify({real:+real.value||0,cache:+cache.value||0,prices:prices}));}catch(e){}}
+    function calc(){
+      list.innerHTML="";
+      var IN=u.promptTokens/1e6, OUT=u.completionTokens/1e6, cr=Math.min(100,Math.max(0,+cache.value||0))/100, paid=+real.value||0;
+      prices.forEach(function(p){
+        var noC=IN*p[1]+OUT*p[2], withC=IN*(1-cr)*p[1]+IN*cr*p[1]*p[3]+OUT*p[2];
+        list.appendChild(el("div",{cls:"ez-row"},[el("span",{cls:"k",text:p[0]}),el("div",{style:"text-align:right"},[
+          el("div",{cls:"meta",text:usd(withC)+" ("+Math.round(cr*100)+"% cache) · "+usd(noC)+" (0%)"}),
+          el("div",{cls:"meta ez-ok",text:t("sSaved")+": "+usd(withC-paid)+" … "+usd(noC-paid)})])]));
+      });
+      list.appendChild(el("div",{cls:"ez-row"},[el("b",{text:t("sYou")}),el("b",{cls:"ez-ok",text:usd(paid)})]));
+      persist();
+    }
+    prices.forEach(function(p,idx){
+      var mk=function(j,lab){var x=el("input",{cls:"ez-input",type:"number",step:"0.01",min:"0",value:String(p[j]),style:"width:70px","aria-label":p[0]+" "+lab});x.addEventListener("input",function(){prices[idx][j]=+x.value||0;calc();});return x;};
+      pt.appendChild(el("div",{cls:"ez-row"},[el("span",{cls:"k",text:p[0]}),el("span",{style:"display:flex;gap:6px;align-items:center"},["in",mk(1,"in"),"out",mk(2,"out")])]));
+    });
+    real.addEventListener("input",calc); cache.addEventListener("input",calc); calc();
+    body.appendChild(el("div",{cls:"ez-warn",text:t("sRules")}));
+  }).catch(function(e){fail(body,e);});
+}
+
+/* ---------- montar ---------- */
+function mount(){
+  document.querySelectorAll("[data-ez]").forEach(function(n){n.textContent=t(n.getAttribute("data-ez"));});
+  mountTopbar();
+  $("#ez-close").addEventListener("click",closePanel);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closePanel();});
+  document.querySelectorAll(".ez-tab").forEach(function(b){b.addEventListener("click",function(){show(b.getAttribute("data-tab"));});});
+  startTranslator();
+  api("/api/ez/info").then(function(i){INFO=i;}).catch(function(){});
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mount); else mount();
+window.EZ={openPanel:openPanel,lang:function(){return lang;}};
+})();
+</script>

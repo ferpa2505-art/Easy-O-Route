@@ -1,0 +1,10 @@
+# segredos / secrets — nunca publicar
+config.json
+*.key
+# estado local
+easy-o-route.pid
+easy-o-route.port
+easy-o-route.log
+node_modules/
+.DS_Store
+Thumbs.db

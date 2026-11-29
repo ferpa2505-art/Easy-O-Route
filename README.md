@@ -20,6 +20,20 @@ The idea is simple: put **free providers first** in your fallback queue (a *comb
 
 ---
 
+## New: Easy-O-Route App (no terminal needed) 🇧🇷 🇺🇸
+
+For people who do not want to use the command line: a double-click app for Windows (Mac/Linux too) in [`app/`](app/).
+
+- **Install:** installs Node.js (winget/Homebrew) and OmniRoute if missing, starts everything and opens the dashboard; optional auto start with Windows.
+- **Configure:** a configuration center that follows the *IA Barata de Verdade* method — 30-day checklist, provider guide, combo health, **Organize by the Golden Rule** (free first, paid last, dead and small-context models out), Claude Code shortcuts and links to every OmniRoute settings page.
+- **Monitor:** live topology driven by real traffic, recent requests, CPU/memory and a **Savings** tab (real spend vs. list prices, with honest ranges).
+- **MEGABRAIN:** a `megabrain` combo (OmniRoute *fusion*): several models answer in parallel and a judge writes the final answer.
+- Portuguese and English. Runs only on `localhost`; the OmniRoute key never reaches the browser.
+
+**Download:** `easy-o-route-app.zip` in [Releases](https://github.com/ferpa2505-art/Easy-O-Route/releases) → unzip → double-click `INICIAR-Windows.bat`. Details: [app/README.md](app/README.md) · [Português](app/README.pt-BR.md)
+
+![Easy-O-Route App](app/docs/screenshot-config.png)
+
 ## Why use it?
 
 - **Lower AI costs.** Free providers are tried first. The author reports an 89% cost reduction in their own usage (see [Author's reported results](#authors-reported-results)).

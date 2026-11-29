@@ -1,0 +1,74 @@
+EASY-O-ROUTE — Painel de topologia para o OmniRoute
+====================================================
+
+O que é
+-------
+Um painel visual que mostra, em tempo real, os provedores de IA conectados
+ao seu OmniRoute (gateway de IA gratuito), as chamadas recentes, latência,
+erros, CPU e memória. Roda 100% no seu computador.
+
+Requisitos
+----------
+- Node.js 24 LTS (ou 22.22.2+): https://nodejs.org
+- Windows 10/11, macOS ou Linux
+
+Como instalar (primeira vez)
+----------------------------
+1. Instale o Node.js (botão "LTS" no site, próximo, próximo, concluir).
+2. Descompacte esta pasta em um lugar fixo (ex.: Documentos\easy-o-route).
+3. Confira se o arquivo dashboard.html está dentro da pasta.
+4. Windows: dê dois cliques em  INICIAR-Windows.bat
+   Mac:     botão direito em  INICIAR-Mac-Linux.command  > Abrir
+   Linux:   ./INICIAR-Mac-Linux.command
+   -> Na primeira vez ele instala o OmniRoute sozinho (1 a 3 minutos).
+5. O OmniRoute abre em http://localhost:20128 . Crie sua senha de acesso.
+6. No OmniRoute, vá em "API Keys" > criar chave:
+     nome: easy-o-route    permissão (scope): manage
+   Copie a chave (começa com sk-) e cole na janela preta quando pedir.
+   Ela fica salva só no seu computador (config.json).
+7. O painel abre sozinho em http://localhost:8080 e já conecta.
+
+Uso no dia a dia
+----------------
+Dois cliques no INICIAR. Deixe a janela preta aberta enquanto usa o painel.
+Para fechar: feche a janela ou Ctrl+C.
+
+Problemas comuns
+----------------
+- "Porta 8080 já está em uso": outro programa usa a porta. No Windows, abra
+  o .bat no Bloco de Notas e troque a linha  node easy-o-route.mjs  por
+  set PORT=8090 && node easy-o-route.mjs
+- "Chave recusada": a chave precisa ter o scope "manage". Crie outra.
+  Para trocar de chave, apague o arquivo config.json e rode de novo.
+- Provedor não aparece no desenho: o painel desenha 18 provedores
+  (OpenAI, Anthropic, Gemini, DeepSeek, Mistral, Groq, NVIDIA, Kimi, Ollama,
+  Cloudflare, Claude Code, Vercel, Tavily, Z.AI, Venice, Anthropic-compatível).
+  Os demais funcionam no OmniRoute, mas não aparecem no gráfico.
+
+Segurança
+---------
+- O painel só aceita acesso do próprio computador (127.0.0.1).
+- A chave do OmniRoute nunca vai para o navegador nem para a internet.
+- Atenção: o OmniRoute, por padrão, aceita conexões da rede local sem chave
+  no /v1. Em rede pública (café, hotel), ative "Require API key" no OmniRoute.
+- Não compartilhe sua pasta com o config.json dentro (ele tem sua chave).
+  Para enviar a alguém, apague o config.json antes de zipar.
+
+MEGABRAIN
+---------
+Combo "megabrain" no OmniRoute (estratégia fusion): vários modelos respondem
+em paralelo e um modelo juiz escreve a resposta final.
+- Usar: em qualquer ferramenta ligada ao OmniRoute, escolha o modelo  megabrain
+- Criar/refazer: MEGABRAIN-criar-Windows.bat (se já existir, apague o combo
+  em Combos no OmniRoute antes)
+- Custo: cada pergunta = (nº de modelos do painel + 1 juiz) chamadas.
+- Tempo: o do modelo mais lento + o juiz (normalmente 20 a 60 s).
+
+INÍCIO AUTOMÁTICO (Windows)
+---------------------------
+Abre o painel sozinho sempre que o OmniRoute estiver no ar, sem janela preta.
+- Ativar:     ATIVAR-inicio-automatico.bat   (precisa ter rodado o INICIAR uma vez)
+- Desativar:  DESATIVAR-inicio-automatico.bat
+- Parar agora: PARAR-Easy-o-Route.bat
+- Reabrir o painel se fechou a aba: ABRIR-PAINEL.bat
+- Problemas: veja o arquivo easy-o-route.log nesta pasta.

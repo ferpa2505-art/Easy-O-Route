@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-29
+
+### Added
+
+- **Easy-O-Route App** in `app/`: a no-terminal app for Windows (also Mac/Linux) that installs Node.js and OmniRoute, opens a live topology dashboard and a configuration center (PT/EN) based on the *IA Barata de Verdade* method.
+- Configuration center tabs: Start (checklist and 30-day plan), Status, Providers, Combos (health and "Organize by the Golden Rule"), Tools (Claude Code shortcuts), Savings, MEGABRAIN and Shortcuts.
+- MEGABRAIN: creates or updates a `megabrain` combo with the OmniRoute `fusion` strategy (parallel panel + judge).
+- Windows auto start (hidden), stop and reopen scripts.
+
+### Security
+
+- The app's local bridge listens on `127.0.0.1` only, rejects foreign `Host` headers and cross-site write requests, and keeps the OmniRoute management key in `app/config.json` (git-ignored). E-mail addresses are masked in the UI.
+
 ## [1.1.0] - 2026-11-22
 
 ### Added
