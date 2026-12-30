@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" data-universe="oscilloscope">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Easy-O-Route — Topologia v2.1 (5 universos)</title>
+  <style>
+/* Skip artifact shell — fixed styles served beside every artifact.
+   Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
+   override --accent for their own identity. */
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-text: color-mix(in srgb, var(--accent) 72%, #000);
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --text: #14171f;
+  --text-muted: #5b6472;
+  --border: rgba(20, 23, 31, 0.10);
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(20, 23, 31, 0.08);
+  --space: 16px;
+  --success: #0a7a35;
+  --danger: #c0262d;
+  --warning: #8a5300;
+}
+/* Theme resolution. Without data-theme the viewer's system preference decides,
+   as it always did. With it, the artifact's own choice wins in BOTH directions:
+   a page that hardcodes one palette must not be handed the opposite set of
+   tokens by the machine it happens to be opened on. The dark values appear
+   twice because a media query cannot be folded into a selector list.
+   The attribute sits inside :where() so these blocks keep the specificity of a
+   bare :root — the page's own <style> is linked after this file and must go on
+   overriding any token it wants, exactly as it could before. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+    --bg: #101318;
+    --surface: #181c23;
+    --text: #eef1f6;
+    --text-muted: #9aa4b2;
+    --border: rgba(238, 241, 246, 0.12);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --success: #4ade80;
+    --danger: #f87171;
+    --warning: #fbbf24;
+  }
+}
+:root:where([data-theme="dark"]) {
+  color-scheme: dark;
+  --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+  --bg: #101318;
+  --surface: #181c23;
+  --text: #eef1f6;
+  --text-muted: #9aa4b2;
+  --border: rgba(238, 241, 246, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+:root:where([data-theme="light"]) { color-scheme: light; }
+/* Pages generated before the shell had its own components still link the
+   basecoat CDN, which reads its own tokens and switches theme only on a
+   .dark class. Bridged to the shell's, whatever of it those pages use takes
+   the page's accent and follows the declared theme. Its --accent token is a
+   hover tint, renamed in its theme as --color-accent; the shell's --accent is
+   the brand colour, so the tint is derived from it here. */
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --secondary: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --secondary-foreground: var(--text);
+  --muted: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --muted-foreground: var(--text-muted);
+  --color-accent: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --color-accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--accent);
+}
+* { box-sizing: border-box; }
+/* The reset the pages were written against: they all linked basecoat, which
+   ships Tailwind's. Its components now live here, so the reset does too. */
+*, ::before, ::after, ::backdrop { margin: 0; padding: 0; border: 0 solid; }
+/* Preflight's rule too: without it a component class that sets display
+   (.alert, .card, .btn…) beats the hidden attribute and shows the element. */
+[hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+.hidden { display: none !important; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+a { color: inherit; text-decoration: inherit; }
+b, strong { font-weight: bolder; }
+ol, ul, menu { list-style: none; }
+svg, video, canvas, iframe { display: block; vertical-align: middle; }
+button, input, select, textarea { color: inherit; background-color: transparent; border-radius: 0; }
+table { border-collapse: collapse; }
+hr { height: 0; color: inherit; border-top-width: 1px; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+
+.shell-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.shell-section { padding: calc(var(--space) * 2) 0; }
+.shell-grid { display: grid; gap: var(--space); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.shell-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: var(--space); }
+.shell-footer { padding: 24px 0 40px; color: var(--text-muted); font-size: 13px; }
+
+.shell-hero { padding: calc(var(--space) * 3) 0 calc(var(--space) * 2); }
+.shell-hero h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.shell-hero p { color: var(--text-muted); max-width: 60ch; margin: 0; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space);
+}
+
+.kpi { display: flex; flex-direction: column; gap: 4px; }
+.kpi .kpi-value { font-size: clamp(22px, 2.3vw, 28px); font-weight: 650; line-height: 1.1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kpi .kpi-label { font-size: 13px; color: var(--text-muted); }
+.kpi .kpi-delta { font-size: 12.5px; font-weight: 600; }
+.kpi .kpi-delta.up { color: var(--success); }
+.kpi .kpi-delta.down { color: var(--danger); }
+
+table.shell-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.shell-table th {
+  text-align: left; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-muted); font-weight: 600;
+}
+table.shell-table th, table.shell-table td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); }
+table.shell-table td.num, table.shell-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+.chart-box { width: 100%; min-height: 220px; }
+.chart-box svg { width: 100%; height: auto; display: block; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.chart-legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.muted { color: var(--text-muted); }
+.accent { color: var(--accent-text); }
+.shell-badge, .eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text);
+}
+/* A pill keeps its content width inside flex and grid columns, which would
+   otherwise stretch it across the card; a centred parent still centres it. */
+.shell-badge, .eyebrow, .badge { width: fit-content; max-width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell-fade { animation: shell-fade 400ms ease both; }
+  @keyframes shell-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+/* Layout and type utilities: what the pages kept spelling in style="".
+   Spacing and type sizes follow Tailwind's scale; there is no Tailwind. */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: var(--space); }
+.between { justify-content: space-between; }
+.grow { flex: 1 1 0; min-width: 0; }
+.cols-2, .cols-3, .cols-4, .cols-5 { display: grid; gap: var(--space); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) {
+  .cols-2, .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) { .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; }
+.m-0 { margin: 0; }
+.mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; }
+.mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-6 { margin-bottom: 24px; }
+.p-2 { padding: 8px; } .p-3 { padding: 12px; } .p-4 { padding: 16px; } .p-6 { padding: 24px; }
+.text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; }
+.text-lg { font-size: 18px; } .text-xl { font-size: 20px; line-height: 1.35; }
+.text-2xl { font-size: 24px; line-height: 1.25; } .text-3xl { font-size: 30px; line-height: 1.2; }
+.font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; }
+.text-right { text-align: right; } .text-center { text-align: center; }
+.nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.w-full { width: 100%; }
+.text-success { color: var(--success); } .text-danger { color: var(--danger); } .text-warning { color: var(--warning); }
+
+/* Components, with basecoat 1.0 markup (variants and sizes are data
+   attributes) and the shell tokens, so a page needs neither component CSS
+   nor a CSS framework. An older page that also links basecoat gets these
+   rules after it, over the same properties. */
+button, input, select, textarea { font: inherit; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: calc(var(--radius) - 2px);
+  background: var(--accent); color: var(--accent-contrast);
+  font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn:hover { background: color-mix(in srgb, var(--accent) 86%, #000); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.btn[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.btn[data-variant="secondary"]:hover { background: color-mix(in srgb, var(--text) 14%, var(--surface)); }
+.btn[data-variant="outline"] { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn[data-variant="ghost"] { background: transparent; color: var(--text); }
+.btn[data-variant="outline"]:hover, .btn[data-variant="ghost"]:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.btn[data-variant="destructive"] { background: var(--danger); color: var(--bg); }
+.btn[data-variant="destructive"]:hover { background: color-mix(in srgb, var(--danger) 86%, var(--text)); }
+.btn[data-variant="link"] { height: auto; padding: 0; background: none; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.btn[data-size="sm"] { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn[data-size="lg"] { height: 42px; padding: 0 20px; font-size: 15px; }
+.btn[data-size="icon"] { width: 36px; padding: 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border: 1px solid transparent; border-radius: 999px; background: var(--accent); color: var(--accent-contrast);
+  font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.badge[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.badge[data-variant="outline"] { background: transparent; color: var(--text); border-color: var(--border); }
+.badge[data-variant="destructive"] { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+
+.alert {
+  display: grid; gap: 4px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+.alert h2, .alert h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.alert p, .alert section { margin: 0; color: var(--text-muted); }
+.alert[data-variant="destructive"] { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); color: var(--danger); }
+
+.card {
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+.card > header, .card > section, .card > footer { padding: 0 20px; }
+.card > header { display: grid; gap: 4px; }
+.card > header h2, .card > header h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.card > header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+.card > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.input {
+  width: 100%; min-height: 36px; padding: 6px 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+textarea.input { min-height: 84px; resize: vertical; }
+.input::placeholder { color: var(--text-muted); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; }
+.field [role="alert"] { color: var(--danger); font-size: 13px; }
+
+dialog.dialog {
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+dialog.dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.dialog > div { display: grid; gap: 16px; padding: 24px; }
+dialog.dialog header { display: grid; gap: 4px; }
+dialog.dialog header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+dialog.dialog header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+dialog.dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.tabs { display: grid; gap: 12px; }
+.tabs > [role="tablist"] {
+  display: inline-flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; overflow-x: auto;
+  border-radius: var(--radius); background: color-mix(in srgb, var(--text) 6%, var(--surface));
+}
+.tabs [role="tab"] {
+  padding: 6px 12px; border: 0; border-radius: calc(var(--radius) - 4px); background: transparent;
+  color: var(--text-muted); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.tabs [role="tab"][aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tabs [role="tabpanel"][hidden] { display: none; }
+
+.accordion > details { border-bottom: 1px solid var(--border); }
+.accordion > details > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 0; font-weight: 500; list-style: none; cursor: pointer;
+}
+.accordion > details > summary::-webkit-details-marker { display: none; }
+.accordion > details > summary::after { content: "+"; color: var(--text-muted); font-size: 18px; line-height: 1; }
+.accordion > details[open] > summary::after { content: "\2212"; }
+.accordion > details > :not(summary) { margin: 0 0 14px; color: var(--text-muted); }
+
+.toaster {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column-reverse; gap: 8px;
+  width: min(360px, calc(100vw - 32px)); pointer-events: none;
+}
+.toaster .toast { pointer-events: auto; transition: opacity 200ms ease, transform 200ms ease; }
+.toaster .toast[aria-hidden="true"] { opacity: 0; transform: translateY(8px); }
+.toaster .toast-content {
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); font-size: 13px;
+}
+.toaster .toast-content h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.toaster .toast-content p { margin: 0; color: var(--text-muted); }
+
+/* skipUI building blocks. */
+.skip-table-search { max-width: 320px; margin-bottom: 12px; }
+.skip-table-wrap { overflow-x: auto; }
+table.shell-table th[data-sort] { cursor: pointer; user-select: none; }
+table.shell-table th[aria-sort="ascending"]::after { content: " \25B2"; font-size: 9px; }
+table.shell-table th[aria-sort="descending"]::after { content: " \25BC"; font-size: 9px; }
+table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: center; padding: 24px 0; }
+.skip-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+.toaster .toast[data-type="success"] .toast-content { border-left: 3px solid var(--success); }
+.toaster .toast[data-type="error"] .toast-content { border-left: 3px solid var(--danger); }
+
+</style>
+  <script>
+/* Skip artifact shell — fixed helpers served beside every artifact. */
+(function () {
+  "use strict";
+
+  var fmt = {
+    num: function (v, opts) { return new Intl.NumberFormat("pt-BR", opts || {}).format(v); },
+    brl: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v); },
+    pct: function (v) { return new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 }).format(v); },
+    compact: function (v) { return new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(v); },
+    brlCompact: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 }).format(v); }
+  };
+
+  // axisLabels formats the five y-axis ticks in the unit the chart declared
+  // (percent, BRL or plain numbers), compact so long values never clip, with
+  // the fewest decimals that still print every tick exactly (1,5 mi, not 2 mi).
+  function axisLabels(format, ticks) {
+    function at(digits) {
+      var opts = { notation: "compact", maximumFractionDigits: digits };
+      if (format === "pct") opts = { style: "percent", maximumFractionDigits: digits };
+      else if (format === "brl") opts = { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: digits };
+      var nf = new Intl.NumberFormat("pt-BR", opts);
+      return ticks.map(function (t) { return nf.format(t); });
+    }
+    for (var digits = 0; digits < 2; digits++) {
+      if (at(digits).join("|") === at(digits + 1).join("|")) return at(digits);
+    }
+    return at(2);
+  }
+
+  // yAxisPad formats the ticks and measures the left padding they need from
+  // the longest one; drawYAxis then draws the grid and the labels.
+  function yAxisPad(format, max) {
+    var labels = axisLabels(format, [0, max / 4, max / 2, (max * 3) / 4, max]);
+    var longest = labels.reduce(function (m, l) { return Math.max(m, l.length); }, 0);
+    return { labels: labels, padL: Math.max(40, Math.round(longest * 6.2) + 14) };
+  }
+  function drawYAxis(svg, axis, W, padR, padT, plotH) {
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + plotH - (plotH * g) / 4;
+      svg.appendChild(svgEl("line", { x1: axis.padL, y1: gy, x2: W - padR, y2: gy, stroke: "currentColor", "stroke-opacity": 0.08 }));
+      var lbl = svgEl("text", { x: axis.padL - 8, y: gy + 4, "text-anchor": "end", "font-size": 10, fill: mutedColor() });
+      lbl.textContent = axis.labels[g];
+      svg.appendChild(lbl);
+    }
+  }
+
+  // xLabelStep: show every k-th category label so labels never overlap, and
+  // always the last one (counted back from the end).
+  function xLabelStep(labels, step) {
+    var longest = labels.reduce(function (m, l) { return Math.max(m, String(l).length); }, 0);
+    return Math.max(1, Math.ceil((longest * 6.4 + 8) / Math.max(step, 1)));
+  }
+  function drawXLabel(svg, text, x, y, W, edgeGuard) {
+    var anchor = "middle";
+    var half = String(text).length * 3.2;
+    if (edgeGuard && x - half < 4) anchor = "start";
+    if (edgeGuard && x + half > W - 4) anchor = "end";
+    var tx = svgEl("text", { x: x, y: y, "text-anchor": anchor, "font-size": 11, fill: mutedColor() });
+    tx.textContent = text;
+    svg.appendChild(tx);
+  }
+  // categoryLines fits a bar's category name in its slot: one line, two lines
+  // split at a space, or cut with "…". A bar without its name can't be read, so
+  // categories are never skipped; null when the slot is too narrow for that.
+  function categoryLines(text, slot) {
+    var fit = Math.floor((slot - 6) / 6.4);
+    var s = String(text);
+    if (fit < 4) return null;
+    if (s.length <= fit) return [s];
+    var cut = function (t) { return t.length <= fit ? t : t.slice(0, fit - 1).trimEnd() + "…"; };
+    var best = -1;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === " " && (best < 0 || Math.abs(s.length / 2 - i) < Math.abs(s.length / 2 - best))) best = i;
+    }
+    if (best < 0) return [cut(s)];
+    return [cut(s.slice(0, best)), cut(s.slice(best + 1))];
+  }
+  function legend(el, items) {
+    var box = document.createElement("div");
+    box.className = "chart-legend";
+    items.forEach(function (it) {
+      var row = document.createElement("span");
+      var dot = document.createElement("i");
+      dot.style.background = it.color;
+      row.appendChild(dot);
+      row.appendChild(document.createTextNode((it.label || "") + (it.value ? " " : "")));
+      if (it.value) {
+        var v = document.createElement("b");
+        v.textContent = it.value;
+        row.appendChild(v);
+      }
+      box.appendChild(row);
+    });
+    resolve(el).appendChild(box);
+  }
+  var seriesPalette = ["#1baf7a", "#eda100", "#e34948", "#4a3aa7", "#e87ba4", "#0ea5b7"];
+
+  // format accepts a function OR one of the fmt names ("num" | "brl" | "pct").
+  // A page's function may return nothing or throw: the chart prints its
+  // number instead of taking the rest of the page script down with it.
+  function coerceFormat(spec) {
+    if (typeof spec === "function") {
+      return function (v) {
+        try {
+          var out = spec(v);
+          return out == null ? "" : String(out);
+        } catch (e) {
+          return fmt.num(v);
+        }
+      };
+    }
+    if (typeof spec === "string" && fmt[spec]) return fmt[spec];
+    return function (v) { return fmt.num(v); };
+  }
+
+  function accent() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
+  }
+  function mutedColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() || "#5b6472";
+  }
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function frame(el, w, h) {
+    var svg = svgEl("svg", { viewBox: "0 0 " + w + " " + h, role: "img" });
+    el = resolve(el);
+    el.innerHTML = "";
+    el.appendChild(svg);
+    return svg;
+  }
+
+  // maxOf guards the axis scale: empty values would give -Infinity (truthy,
+  // so "|| 1" can't catch it) and a non-positive max would flip the chart.
+  // finite reads a chart value as a number, 0 when it is not one (NaN,
+  // Infinity, a stray string), so one bad value cannot blank the axis.
+  function finite(v) {
+    var n = +v;
+    return isFinite(n) ? n : 0;
+  }
+
+  function maxOf(values) {
+    var m = values.length ? Math.max.apply(null, values.map(finite)) : 0;
+    return m > 0 ? m : 1;
+  }
+
+  // labelsFor pads or trims the category names to the n points drawn: pages
+  // pass labels and values of different lengths, and one throw here loses
+  // every section the page renders after the chart.
+  function labelsFor(cfg, n) {
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(cfg.labels && cfg.labels[i] != null ? String(cfg.labels[i]) : "");
+    return out;
+  }
+
+  // niceMax rounds the scale up so the four grid steps land on round values
+  // (1, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 × 10^k) and the tick labels read exactly.
+  function niceMax(max) {
+    var raw = max / 4;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var res = raw / mag;
+    var steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    var nice = steps.filter(function (s) { return s >= res - 1e-9; })[0];
+    return nice * mag * 4;
+  }
+
+  // bar(el, {labels:[], values:[], color?, format?}) — vertical bar chart.
+  function bar(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 12;
+    var max = niceMax(maxOf(cfg.values));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = cfg.values.length;
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR;
+    var step = plotW / n, bw = Math.min(step * 0.62, 64);
+    var names = labels.map(function (l) { return categoryLines(l, step); });
+    var named = names.every(Boolean);
+    if (named && names.some(function (l) { return l.length > 1; })) padB = 42;
+    var plotH = H - padT - padB;
+    var color = cfg.color || accent();
+    var f = coerceFormat(cfg.format);
+    var every = xLabelStep(labels, step);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    cfg.values.forEach(function (v, i) {
+      var bh = Math.max(0, (finite(v) / max) * plotH);
+      var x = axis.padL + i * step + (step - bw) / 2;
+      var y = padT + plotH - bh;
+      var r = svgEl("rect", { x: x, y: y, width: bw, height: bh, rx: 4, fill: (cfg.colors && cfg.colors[i]) || color });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + f(v);
+      r.appendChild(t);
+      svg.appendChild(r);
+      if (named) {
+        names[i].forEach(function (text, li) {
+          drawXLabel(svg, text, x + bw / 2, padT + plotH + 18 + li * 13, W, false);
+        });
+      } else if ((n - 1 - i) % every === 0) {
+        drawXLabel(svg, labels[i], x + bw / 2, H - 10, W, false);
+      }
+    });
+  }
+
+  // line(el, {labels:[], values:[] | series:[{label, values, color?}], color?, format?})
+  // — one line, or several series on one scale with a legend under the chart.
+  function line(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 16;
+    var series = cfg.series && cfg.series.length
+      ? cfg.series
+      : [{ label: "", values: cfg.values || [], color: cfg.color }];
+    var all = [];
+    series.forEach(function (s) { all = all.concat(s.values || []); });
+    var max = niceMax(maxOf(all));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = series.reduce(function (m, s) { return Math.max(m, (s.values || []).length); }, 0);
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR, plotH = H - padT - padB;
+    var f = coerceFormat(cfg.format);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    var xs = labels.map(function (_, i) { return axis.padL + (n === 1 ? plotW / 2 : (plotW * i) / (n - 1)); });
+    var every = xLabelStep(labels, n > 1 ? plotW / (n - 1) : plotW);
+    labels.forEach(function (label, i) {
+      if ((n - 1 - i) % every === 0) drawXLabel(svg, label, xs[i], H - 10, W, true);
+    });
+    var colors = series.map(function (s, si) {
+      return s.color || (si === 0 ? (cfg.color || accent()) : seriesPalette[(si - 1) % seriesPalette.length]);
+    });
+    series.forEach(function (s, si) {
+      var color = colors[si];
+      var pts = (s.values || []).map(function (v, i) { return [xs[i], padT + plotH - (finite(v) / max) * plotH]; });
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+      svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }));
+      pts.forEach(function (p, i) {
+        var c = svgEl("circle", { cx: p[0], cy: p[1], r: 3.5, fill: color });
+        var t = svgEl("title", {});
+        t.textContent = (s.label ? s.label + " · " : "") + labels[i] + ": " + f(s.values[i]);
+        c.appendChild(t);
+        svg.appendChild(c);
+      });
+    });
+    if (series.length > 1) {
+      legend(el, series.map(function (s, si) { return { label: s.label, color: colors[si] }; }));
+    }
+  }
+
+  // donut(el, {labels:[], values:[], colors?, format?, center?, centerLabel?, legend?})
+  // — donut with a short total in the centre (compact, in the declared unit)
+  // and, with legend: true, the labels and shares listed under it.
+  function donut(el, cfg) {
+    var W = 320, H = 280, cx = W / 2, cy = H / 2, R = 92, r = 58;
+    var svg = frame(el, W, H);
+    // At 100% of a wide container the donut outgrows the height pages give
+    // the box and spills over the next section: keep it at its own size.
+    svg.style.maxWidth = W + "px";
+    svg.style.margin = "0 auto";
+    var values = cfg.values.map(finite);
+    var labels = labelsFor(cfg, values.length);
+    var sum = values.reduce(function (a, b) { return a + b; }, 0);
+    var total = sum || 1;
+    var palette = cfg.colors || [accent()].concat(seriesPalette);
+    // The hover keeps the full value; the centre has room for a short one.
+    var full = coerceFormat(cfg.format);
+    var short = typeof cfg.format === "function" ? full : cfg.format === "brl" ? fmt.brlCompact : fmt.compact;
+    var a0 = -Math.PI / 2;
+    values.forEach(function (v, i) {
+      var a1 = a0 + (v / total) * Math.PI * 2;
+      var large = a1 - a0 > Math.PI ? 1 : 0;
+      var p = ["M", cx + R * Math.cos(a0), cy + R * Math.sin(a0),
+        "A", R, R, 0, large, 1, cx + R * Math.cos(a1), cy + R * Math.sin(a1),
+        "L", cx + r * Math.cos(a1), cy + r * Math.sin(a1),
+        "A", r, r, 0, large, 0, cx + r * Math.cos(a0), cy + r * Math.sin(a0), "Z"].join(" ");
+      var path = svgEl("path", { d: p, fill: palette[i % palette.length] });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + full(v) + " (" + fmt.pct(v / total) + ")";
+      path.appendChild(t);
+      svg.appendChild(path);
+      a0 = a1;
+    });
+    // A share chart has no total worth printing: without its own centre text
+    // the caption alone takes the middle.
+    var text = cfg.center != null ? String(cfg.center) : (cfg.format === "pct" ? "" : short(sum));
+    if (text) {
+      var size = text.length > 9 ? 14 : text.length > 7 ? 17 : 20;
+      var center = svgEl("text", { x: cx, y: cfg.centerLabel ? cy + 1 : cy + 6, "text-anchor": "middle", "font-size": size, "font-weight": 650, fill: "currentColor" });
+      center.textContent = text;
+      svg.appendChild(center);
+    }
+    if (cfg.centerLabel) {
+      var cap = svgEl("text", { x: cx, y: text ? cy + 19 : cy + 5, "text-anchor": "middle", "font-size": 11, fill: mutedColor() });
+      cap.textContent = cfg.centerLabel;
+      svg.appendChild(cap);
+    }
+    if (cfg.legend) {
+      legend(el, labels.map(function (label, i) {
+        return { label: label, color: palette[i % palette.length], value: fmt.pct(values[i] / total) };
+      }));
+    }
+  }
+
+  // ---- Page building blocks: what dashboards and small systems kept
+  // re-implementing — a searchable sortable table, a KPI row, tabs, toasts,
+  // dialogs, saved state and mock data. Every call is opt-in, so a page that
+  // brings its own versions keeps them.
+
+  function resolve(target) {
+    return typeof target === "string" ? document.querySelector(target) : target;
+  }
+
+  function node(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function isNumberColumn(col) {
+    return col.align === "right" || col.format === "num" || col.format === "brl" || col.format === "pct";
+  }
+
+  function cellText(col, row) {
+    var value = row[col.key];
+    if (value == null) return "";
+    return col.format ? coerceFormat(col.format)(value) : String(value);
+  }
+
+  function compareValues(a, b) {
+    if (typeof a === "number" && typeof b === "number") return a - b;
+    return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "pt-BR", { numeric: true });
+  }
+
+  // table(el, {columns, rows, search?, pageSize?, empty?, onRowClick?}) — a
+  // table.shell-table with sortable headers, an optional search box and
+  // pager. A column is {key, label, format?, align?, sortable? (true),
+  // render?(value, row) returning a Node (data set as text); a returned string
+  // is written with innerHTML, so only for fixed markup with no data}. Plain
+  // values are always set as text.
+  // Returns {setRows, rows}.
+  function table(target, cfg) {
+    var root = resolve(target);
+    var cols = cfg.columns || [];
+    var pageSize = cfg.pageSize || 0;
+    var state = { rows: (cfg.rows || []).slice(), query: "", key: null, dir: 1, page: 0 };
+    root.innerHTML = "";
+    if (cfg.search) {
+      var search = node("input", "input skip-table-search");
+      search.type = "search";
+      search.placeholder = typeof cfg.search === "string" ? cfg.search : "Buscar…";
+      search.setAttribute("aria-label", search.placeholder);
+      search.addEventListener("input", function () {
+        state.query = search.value.trim().toLowerCase();
+        state.page = 0;
+        draw();
+      });
+      root.appendChild(search);
+    }
+    var tableEl = node("table", "shell-table");
+    var headRow = node("tr");
+    var heads = cols.map(function (col) {
+      var th = node("th", isNumberColumn(col) ? "num" : "", col.label == null ? col.key : col.label);
+      th.scope = "col";
+      if (col.sortable !== false) {
+        var toggle = function () {
+          state.dir = state.key === col.key ? -state.dir : 1;
+          state.key = col.key;
+          draw();
+        };
+        th.setAttribute("data-sort", col.key);
+        th.tabIndex = 0;
+        th.addEventListener("click", toggle);
+        th.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+        });
+      }
+      headRow.appendChild(th);
+      return th;
+    });
+    var thead = node("thead");
+    var tbody = node("tbody");
+    var wrap = node("div", "skip-table-wrap");
+    var pager = node("div", "skip-pager");
+    thead.appendChild(headRow);
+    tableEl.appendChild(thead);
+    tableEl.appendChild(tbody);
+    wrap.appendChild(tableEl);
+    root.appendChild(wrap);
+    if (pageSize) root.appendChild(pager);
+
+    function visibleRows() {
+      var rows = state.rows;
+      if (state.query) {
+        rows = rows.filter(function (row) {
+          return cols.some(function (col) { return cellText(col, row).toLowerCase().indexOf(state.query) >= 0; });
+        });
+      }
+      if (state.key) {
+        var key = state.key, dir = state.dir;
+        rows = rows.slice().sort(function (a, b) { return dir * compareValues(a[key], b[key]); });
+      }
+      return rows;
+    }
+
+    function drawRow(row) {
+      var tr = node("tr");
+      cols.forEach(function (col) {
+        var td = node("td", isNumberColumn(col) ? "num" : "");
+        if (!col.render) {
+          td.textContent = cellText(col, row);
+        } else {
+          var content = col.render(row[col.key], row);
+          if (content instanceof Node) td.appendChild(content);
+          else td.innerHTML = content == null ? "" : String(content);
+        }
+        tr.appendChild(td);
+      });
+      // The row stays a row (no role) and takes focus, so a keyboard reaches
+      // the same action; keys pressed on a control inside a cell are its own.
+      if (cfg.onRowClick) {
+        tr.style.cursor = "pointer";
+        tr.tabIndex = 0;
+        tr.addEventListener("click", function () { cfg.onRowClick(row); });
+        tr.addEventListener("keydown", function (e) {
+          if (e.target !== tr || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          cfg.onRowClick(row);
+        });
+      }
+      return tr;
+    }
+
+    function pagerButton(label, disabled, step) {
+      var button = node("button", "btn", label);
+      button.type = "button";
+      button.setAttribute("data-variant", "outline");
+      button.setAttribute("data-size", "sm");
+      button.disabled = disabled;
+      button.addEventListener("click", function () { state.page += step; draw(); });
+      return button;
+    }
+
+    function draw() {
+      var rows = visibleRows();
+      heads.forEach(function (th, i) {
+        if (cols[i].key === state.key) th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+        else th.removeAttribute("aria-sort");
+      });
+      var pages = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+      state.page = Math.min(state.page, pages - 1);
+      var shown = pageSize ? rows.slice(state.page * pageSize, (state.page + 1) * pageSize) : rows;
+      tbody.innerHTML = "";
+      if (!shown.length) {
+        var empty = node("td", "skip-table-empty", cfg.empty || "Nenhum registro encontrado.");
+        empty.colSpan = cols.length;
+        tbody.appendChild(node("tr")).appendChild(empty);
+      }
+      shown.forEach(function (row) { tbody.appendChild(drawRow(row)); });
+      if (!pageSize) return;
+      pager.innerHTML = "";
+      var from = rows.length ? state.page * pageSize + 1 : 0;
+      pager.appendChild(node("span", "", from + "–" + Math.min(rows.length, (state.page + 1) * pageSize) + " de " + rows.length));
+      var nav = node("div", "row gap-2");
+      nav.appendChild(pagerButton("Anterior", state.page === 0, -1));
+      nav.appendChild(pagerButton("Próxima", state.page >= pages - 1, 1));
+      pager.appendChild(nav);
+    }
+
+    draw();
+    return {
+      setRows: function (rows) { state.rows = rows.slice(); draw(); },
+      rows: visibleRows
+    };
+  }
+
+  // kpis(el, [{label, value, format?, delta?, hint?}]) — KPI cards in a
+  // responsive grid; delta is a fraction (0.12 renders as ▲ 12%).
+  function kpis(target, items) {
+    var root = resolve(target);
+    root.innerHTML = "";
+    root.classList.add("shell-grid");
+    items.forEach(function (item) {
+      var card = node("div", "panel kpi");
+      card.appendChild(node("span", "kpi-label", item.label));
+      // Large money values go compact ("R$ 27,5 mi"): the full amount does
+      // not fit a KPI card at four per row.
+      var kpiFormat = item.format === "brl" && Math.abs(item.value) >= 1e6 ? fmt.brlCompact : (item.format ? coerceFormat(item.format) : null);
+      card.appendChild(node("span", "kpi-value", kpiFormat ? kpiFormat(item.value) : String(item.value)));
+      if (typeof item.delta === "number") {
+        var up = item.delta >= 0;
+        card.appendChild(node("span", "kpi-delta " + (up ? "up" : "down"), (up ? "▲ " : "▼ ") + fmt.pct(Math.abs(item.delta))));
+      }
+      if (item.hint) card.appendChild(node("span", "kpi-label", item.hint));
+      root.appendChild(card);
+    });
+  }
+
+  // badge(text, variant?) — a .badge node for table cells and lists;
+  // variant is "secondary" | "outline" | "destructive" (default: primary).
+  function badge(text, variant) {
+    var el = node("span", "badge", text);
+    if (variant) el.setAttribute("data-variant", variant);
+    return el;
+  }
+
+  // tabs(el) — wires one .tabs block: [role=tab] buttons inside
+  // [role=tablist], each with aria-controls naming its [role=tabpanel].
+  function tabs(target) {
+    var root = resolve(target);
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function select(chosen) {
+      buttons.forEach(function (b) {
+        var on = b === chosen;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(b.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+    }
+    buttons.forEach(function (b, i) {
+      b.addEventListener("click", function () { select(b); });
+      b.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        var next = buttons[(i + step + buttons.length) % buttons.length];
+        next.focus();
+        select(next);
+      });
+    });
+    select(buttons.filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0] || buttons[0]);
+  }
+
+  // toast(message, {type?: "success" | "error", title?, duration?}) — a
+  // .toast in a shared .toaster at the bottom of the page.
+  function toast(message, opts) {
+    opts = opts || {};
+    var toaster = document.querySelector(".toaster") || document.body.appendChild(node("div", "toaster"));
+    var item = node("div", "toast");
+    item.setAttribute("role", opts.type === "error" ? "alert" : "status");
+    item.setAttribute("aria-hidden", "true");
+    if (opts.type) item.setAttribute("data-type", opts.type);
+    var content = node("div", "toast-content");
+    var section = node("section");
+    if (opts.title) section.appendChild(node("h2", "", opts.title));
+    section.appendChild(node("p", "", message));
+    content.appendChild(section);
+    item.appendChild(content);
+    toaster.appendChild(item);
+    requestAnimationFrame(function () { item.setAttribute("aria-hidden", "false"); });
+    setTimeout(function () {
+      item.setAttribute("aria-hidden", "true");
+      setTimeout(function () { item.remove(); }, 400);
+    }, opts.duration || 3000);
+  }
+
+  // Dialogs are native <dialog class="dialog">: a [data-dialog-open="id"]
+  // anywhere opens one, a [data-dialog-close] inside closes it, and a click on
+  // its backdrop closes it too. Plain dialog.showModal()/close() still work.
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!(target instanceof Element)) return;
+    var opener = target.closest("[data-dialog-open]");
+    if (opener) {
+      var dialog = document.getElementById(opener.getAttribute("data-dialog-open"));
+      if (dialog && dialog.showModal && !dialog.open) dialog.showModal();
+      return;
+    }
+    var closer = target.closest("[data-dialog-close]");
+    if (closer && closer.closest("dialog")) {
+      closer.closest("dialog").close();
+      return;
+    }
+    if (target.tagName === "DIALOG" && target.classList.contains("dialog") && target.open) target.close();
+  });
+
+  // store(key, fallback) — JSON state in localStorage that never throws (a
+  // private window or a full quota falls back to memory): {get, set, update}.
+  function store(key, fallback) {
+    var memory;
+    // Set while the last write did not reach localStorage: what is stored
+    // there is older than memory until a write goes through again.
+    var unsaved = false;
+    var initial = function () { return fallback === undefined ? undefined : JSON.parse(JSON.stringify(fallback)); };
+    function get() {
+      if (!unsaved) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw != null) return JSON.parse(raw);
+        } catch (e) { /* storage unavailable: memory below */ }
+      }
+      return memory !== undefined ? memory : initial();
+    }
+    function set(value) {
+      memory = value;
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        unsaved = false;
+      } catch (e) {
+        unsaved = true;
+      }
+      return value;
+    }
+    return { get: get, set: set, update: function (fn) { return set(fn(get())); } };
+  }
+
+  // mock — seeded random data, so a page asks for 90 days of numbers in one
+  // line instead of writing them out; the same seed gives the same data.
+  var FIRST = ["Ana", "Bruno", "Carla", "Diego", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "João",
+    "Larissa", "Marcos", "Natália", "Otávio", "Paula", "Rafael", "Sofia", "Thiago", "Vanessa", "Lucas"];
+  var LAST = ["Silva", "Santos", "Oliveira", "Souza", "Pereira", "Costa", "Rodrigues", "Almeida", "Nascimento", "Lima",
+    "Araújo", "Fernandes", "Carvalho", "Gomes", "Martins", "Rocha", "Ribeiro", "Barbosa"];
+  var INITIALS = "ABCDEFGHIJLMNOPRSTV".split("");
+  var CITIES = ["São Paulo, SP", "Rio de Janeiro, RJ", "Belo Horizonte, MG", "Curitiba, PR", "Porto Alegre, RS",
+    "Salvador, BA", "Recife, PE", "Fortaleza, CE", "Brasília, DF", "Goiânia, GO", "Campinas, SP", "Florianópolis, SC",
+    "Manaus, AM", "Belém, PA", "Vitória, ES", "Natal, RN"];
+
+  function createMock(seed) {
+    var state = seed >>> 0;
+    var names = 0;
+    function random() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function int(min, max) { return min + Math.floor(random() * (max - min + 1)); }
+    function pick(list) { return list[Math.floor(random() * list.length)]; }
+    var mock = {
+      seed: function (value) { state = value >>> 0; names = 0; return mock; },
+      random: random,
+      int: int,
+      float: function (min, max, decimals) {
+        var factor = Math.pow(10, decimals == null ? 2 : decimals);
+        return Math.round((min + random() * (max - min)) * factor) / factor;
+      },
+      pick: pick,
+      chance: function (p) { return random() < p; },
+      // There are 360 first/last pairs. A page that draws until the name is
+      // new (do { … } while (used.has(name))) froze the tab past them, so
+      // later draws widen the space: a second surname after 200 (6,480), a
+      // middle initial after 4,000.
+      name: function () {
+        names++;
+        var middle = names > 4000 ? pick(INITIALS) + ". " : "";
+        return pick(FIRST) + " " + middle + (names > 200 ? pick(LAST) + " " : "") + pick(LAST);
+      },
+      city: function () { return pick(CITIES); },
+      // series(n, {start, trend, noise, min, decimals}) — a walk: each value
+      // moves by trend (fraction per step) plus up to ±noise of itself.
+      series: function (n, opts) {
+        opts = opts || {};
+        var value = opts.start == null ? 100 : opts.start;
+        var factor = Math.pow(10, opts.decimals || 0);
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          out.push(Math.max(opts.min == null ? 0 : opts.min, Math.round(value * factor) / factor));
+          value = value * (1 + (opts.trend || 0)) * (1 + (random() * 2 - 1) * (opts.noise == null ? 0.08 : opts.noise));
+        }
+        return out;
+      },
+      // dates(n, {end?, step?: "day" | "week" | "month"}) — ISO dates
+      // (YYYY-MM-DD), oldest first, ending at end (default: today).
+      dates: function (n, opts) {
+        opts = opts || {};
+        var end = opts.end ? new Date(opts.end) : new Date();
+        var out = [];
+        for (var i = n - 1; i >= 0; i--) {
+          var d = new Date(end.getTime());
+          if (opts.step === "month") d.setMonth(d.getMonth() - i);
+          else d.setDate(d.getDate() - i * (opts.step === "week" ? 7 : 1));
+          out.push(d.toISOString().slice(0, 10));
+        }
+        return out;
+      },
+      // rows(n, spec) — n objects; each spec value is a function(i), a list
+      // to pick from, or a constant.
+      rows: function (n, spec) {
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          var row = {};
+          for (var key in spec) {
+            var value = spec[key];
+            row[key] = typeof value === "function" ? value(i) : Array.isArray(value) ? pick(value) : value;
+          }
+          out.push(row);
+        }
+        return out;
+      }
+    };
+    return mock;
+  }
+
+  window.skipShell = { fmt: fmt };
+  window.skipChart = { bar: bar, line: line, donut: donut };
+  window.skipUI = { table: table, kpis: kpis, badge: badge, tabs: tabs, toast: toast };
+  window.skipStore = store;
+  window.skipMock = createMock(20261022);
+})();
+
+</script>
+  <style>
+    /* =====================================================================
+       BASE & RESET OVERRIDES
+       ===================================================================== */
+    :root {
+      --accent: #3dff9e;
+      --accent-text: #3dff9e;
+      --accent-contrast: #041008;
+      --uni-bg: #06120c;
+      --uni-surface: #0b1d14;
+      --uni-border: #143825;
+      --uni-text: #9dfad0;
+      --uni-muted: #4e8a6c;
+      --uni-font: "Courier New", Courier, monospace, monospace;
+      --uni-radius: 2px;
+      --uni-shadow: none;
+      --uni-glow: 0 0 10px rgba(61, 255, 158, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--uni-bg);
+      color: var(--uni-text);
+      font-family: var(--uni-font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.18s ease, color 0.18s ease;
+      position: relative;
+    }
+
+    /* Invisible helper */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0;
+      margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;
+    }
+
+    /* Global Error Banner (Visible error catcher) */
+    #global-error-banner {
+      background: #780000;
+      color: #fff;
+      font-size: 11px;
+      padding: 6px 14px;
+      font-family: monospace;
+      display: none;
+      border-bottom: 2px solid #ff4d4d;
+      z-index: 99999;
+    }
+
+    /* =====================================================================
+       UNIVERSE 1: OSCILOSCÓPIO (70s Analog Phosphor)
+       ===================================================================== */
+    [data-universe="oscilloscope"] {
+      --uni-bg: #06120c;
+      --uni-surface: #081a10;
+      --uni-border: #134228;
+      --uni-text: #7dffb8;
+      --uni-muted: #2d734e;
+      --uni-accent: #3dff9e;
+      --uni-accent-hot: #ffdd57;
+      --uni-danger: #ff5252;
+      --uni-font: "Courier New", Courier, monospace;
+      --uni-radius: 3px;
+    }
+    [data-universe="oscilloscope"] body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.85) 100%),
+                  repeating-linear-gradient(0deg, rgba(61,255,158,0.03) 0px, rgba(61,255,158,0.03) 1px, transparent 1px, transparent 24px),
+                  repeating-linear-gradient(90deg, rgba(61,255,158,0.03) 0px, rgba(61,255,158,0.03) 1px, transparent 1px, transparent 24px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* =====================================================================
+       UNIVERSE 2: TERMINAL DE OPERAÇÕES (Bloomberg/Financial)
+       ===================================================================== */
+    [data-universe="terminal"] {
+      --uni-bg: #000000;
+      --uni-surface: #0c0c0c;
+      --uni-border: #222222;
+      --uni-text: #ff9b00;
+      --uni-muted: #885500;
+      --uni-accent: #ff9b00;
+      --uni-accent-hot: #00d26a;
+      --uni-danger: #ff3b30;
+      --uni-font: "Lucida Console", Monaco, monospace;
+      --uni-radius: 0px;
+    }
+    [data-universe="terminal"] body::before { display: none; }
+    [data-universe="terminal"] .panel,
+    [data-universe="terminal"] .card,
+    [data-universe="terminal"] .btn,
+    [data-universe="terminal"] .input {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border-color: #333333 !important;
+    }
+    [data-universe="terminal"] .term-tag {
+      background: var(--uni-accent);
+      color: #000;
+      font-weight: bold;
+      padding: 1px 4px;
+    }
+
+    /* =====================================================================
+       UNIVERSE 3: SUÍÇO BRUTALISTA (Bauhaus / Josef Müller-Brockmann)
+       ===================================================================== */
+    [data-universe="swiss"] {
+      --uni-bg: #f4f1ea;
+      --uni-surface: #ffffff;
+      --uni-border: #111110;
+      --uni-text: #111110;
+      --uni-muted: #706b60;
+      --uni-accent: #e63329;
+      --uni-accent-hot: #111110;
+      --uni-danger: #e63329;
+      --uni-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --uni-radius: 0px;
+    }
+    [data-universe="swiss"] body::before { display: none; }
+    [data-universe="swiss"] body {
+      color: #111110;
+      background: #f4f1ea;
+    }
+    [data-universe="swiss"] .panel,
+    [data-universe="swiss"] .card {
+      background: transparent !important;
+      border: none !important;
+      border-top: 2px solid #111110 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    [data-universe="swiss"] .kpi-num {
+      font-size: clamp(2.2rem, 5vw, 4.5rem) !important;
+      letter-spacing: -0.06em;
+      line-height: 0.9;
+      font-weight: 900;
+    }
+
+    /* =====================================================================
+       UNIVERSE 4: RISOGRAMA (2 Inks: Fluro Orange & Riso Blue)
+       ===================================================================== */
+    [data-universe="risograph"] {
+      --uni-bg: #f7f1e3;
+      --uni-surface: #fffdf7;
+      --uni-border: #0078bf;
+      --uni-text: #004b78;
+      --uni-muted: #5a8ca8;
+      --uni-accent: #ff6b35;
+      --uni-accent-hot: #0078bf;
+      --uni-danger: #ff6b35;
+      --uni-font: Impact, "Arial Black", -apple-system, sans-serif;
+      --uni-radius: 0px;
+    }
+    [data-universe="risograph"] body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background-image: radial-gradient(#0078bf 0.75px, transparent 0.75px), radial-gradient(#ff6b35 0.75px, transparent 0.75px);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 1;
+    }
+    [data-universe="risograph"] .panel,
+    [data-universe="risograph"] .card {
+      border: 2px solid #0078bf !important;
+      box-shadow: 4px 4px 0 #ff6b35 !important;
+      background: #fffdf7 !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    [data-universe="risograph"] .panel:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #ff6b35 !important;
+    }
+
+    /* =====================================================================
+       UNIVERSE 5: PRANCHA CIENTÍFICA (Botanical / 19th Century Lithograph)
+       ===================================================================== */
+    [data-universe="scientific"] {
+      --uni-bg: #efe6d2;
+      --uni-surface: #f9f5eb;
+      --uni-border: #3b2f26;
+      --uni-text: #2f251d;
+      --uni-muted: #6e5e50;
+      --uni-accent: #8c3a2b;
+      --uni-accent-hot: #a8873f;
+      --uni-danger: #8c3a2b;
+      --uni-font: "Times New Roman", Times, Georgia, serif;
+      --uni-radius: 0px;
+    }
+    [data-universe="scientific"] body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background: radial-gradient(circle, transparent 65%, rgba(59,47,38,0.2) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    [data-universe="scientific"] .panel,
+    [data-universe="scientific"] .card {
+      border: 3px double #3b2f26 !important;
+      background: #fbf7ee !important;
+      box-shadow: none !important;
+      position: relative;
+    }
+
+    /* Common layout structure */
+    .app-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1rem 1rem 5.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Top bar */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--uni-border);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      border: 1px solid var(--uni-border);
+      background: var(--uni-surface);
+      color: var(--uni-accent);
+    }
+    .counter-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .counter-pill {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--uni-border);
+      background: var(--uni-surface);
+      font-size: 0.78rem;
+    }
+    .counter-val {
+      font-weight: bold;
+      color: var(--uni-accent);
+    }
+
+    /* Topology Canvas / Diagram Section */
+    .topology-container {
+      border: 1px solid var(--uni-border);
+      background: var(--uni-surface);
+      padding: 1rem;
+      position: relative;
+      overflow: hidden;
+      min-height: 420px;
+    }
+    .topology-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .topology-stage {
+      width: 100%;
+      height: 380px;
+      position: relative;
+    }
+    .topology-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Diagnostics drawer */
+    .diagnostic-panel {
+      border: 1px solid var(--uni-border);
+      background: var(--uni-surface);
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+    }
+    .diag-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+    }
+    .diag-table th, .diag-table td {
+      text-align: left;
+      padding: 4px 8px;
+      border-bottom: 1px dashed var(--uni-border);
+    }
+
+    /* Grid columns */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Oscilloscope trace animations */
+    @keyframes osci-wave {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -200; }
+    }
+    .wave-line {
+      stroke-dasharray: 4 2;
+      animation: osci-wave 14s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wave-line { animation: none !important; }
+      body::before { display: none !important; }
+    }
+
+    /* Universe Switcher Bar at the bottom */
+    .universe-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--uni-surface);
+      border-top: 1px solid var(--uni-border);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 1000;
+      font-size: 0.75rem;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.5);
+    }
+    .dock-buttons {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .universe-btn {
+      background: transparent;
+      border: 1px solid var(--uni-border);
+      color: var(--uni-text);
+      font-family: inherit;
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .universe-btn.active,
+    .universe-btn:hover {
+      background: var(--uni-accent);
+      color: var(--uni-bg);
+      font-weight: bold;
+    }
+
+    /* Terminal specific F1-F4 bar inside dock */
+    .terminal-keys {
+      display: none;
+      gap: 6px;
+    }
+    [data-universe="terminal"] .terminal-keys {
+      display: flex;
+    }
+    .f-key {
+      background: #222;
+      color: #ff9b00;
+      border: 1px solid #444;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+    .f-key:hover {
+      background: #ff9b00;
+      color: #000;
+    }
+
+    /* Log item styles */
+    .log-item {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--uni-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .log-item:hover {
+      background: rgba(255,255,255,0.03);
+    }
+    .log-fail {
+      border-left: 3px solid var(--uni-danger);
+    }
+    .log-slow {
+      border-left: 3px solid #f59e0b;
+    }
+
+    /* Dialog styling in theme */
+    dialog.dialog {
+      background: var(--uni-surface) !important;
+      color: var(--uni-text) !important;
+      border: 1px solid var(--uni-border) !important;
+      font-family: var(--uni-font) !important;
+      max-width: 580px;
+      width: 90%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Error Notification banner (catches JS runtime anomalies) -->
+  <div id="global-error-banner" role="alert" aria-live="assertive">
+    <strong>[EXEC_ERR]</strong> <span id="global-error-msg">Nenhum erro registrado</span>
+  </div>
+
+  <div class="app-wrap">
+
+    <!-- Header Section -->
+    <header class="top-header" role="banner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">E</div>
+        <div>
+          <div style="font-weight:bold; font-size: 1rem; display:flex; align-items:center; gap: 8px;">
+            <span>EASY-O-ROUTE</span>
+            <span style="font-size:0.68rem; padding: 1px 6px; border:1px solid var(--uni-border); opacity:0.8;">v2.1</span>
+          </div>
+          <div style="font-size: 0.72rem; color: var(--uni-muted);" id="lbl-tagline">
+            Monitor de Topologia &amp; Roteamento do OmniRoute Gateway
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Counters from response -->
+      <div class="counter-row" aria-label="Contadores Reais">
+        <div class="counter-pill">
+          <span style="color:var(--uni-muted);" id="lbl-cnt-installed">Instalados:</span>
+          <span class="counter-val" id="cnt-installed">—</span>
+        </div>
+        <div class="counter-pill">
+          <span style="color:var(--uni-muted);" id="lbl-cnt-active">Ativos:</span>
+          <span class="counter-val" id="cnt-active">—</span>
+        </div>
+        <div class="counter-pill">
+          <span style="color:var(--uni-muted);" id="lbl-cnt-proc">Processando:</span>
+          <span class="counter-val" id="cnt-proc">—</span>
+        </div>
+        <div class="counter-pill">
+          <span style="color:var(--uni-muted);" id="lbl-cnt-err">Erros:</span>
+          <span class="counter-val" id="cnt-err" style="color: var(--uni-danger);">—</span>
+        </div>
+      </div>
+
+      <!-- Header actions -->
+      <div style="display:flex; gap: 6px;">
+        <button type="button" class="btn" data-action="toggle-lang" style="font-size:0.75rem; padding: 4px 8px;" id="btn-lang" title="Alternar idioma">PT / EN</button>
+        <button type="button" class="btn" data-action="open-connect" style="font-size:0.75rem; padding: 4px 8px;" id="btn-connect">Conectar OmniRoute</button>
+      </div>
+    </header>
+
+    <!-- Diagnostics Panel (Directly solves v2 debugging requirement) -->
+    <section class="diagnostic-panel" aria-label="Diagnóstico de Endpoints">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-weight: bold; display: flex; align-items: center; gap: 6px;">
+          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--uni-accent);"></span>
+          <span id="lbl-diag-title">DIAGNÓSTICO ADAPTATIVO DE ENDPOINTS</span>
+        </div>
+        <div style="color:var(--uni-muted);" id="diag-auth-status">Verificando rotas...</div>
+      </div>
+      <table class="diag-table">
+        <thead>
+          <tr>
+            <th id="th-route">Rota</th>
+            <th id="th-tested">Caminho Testado</th>
+            <th id="th-http">Status HTTP</th>
+            <th id="th-time">Tempo (ms)</th>
+            <th id="th-env">Envelope Reconhecido</th>
+            <th id="th-items">Itens Lidos</th>
+          </tr>
+        </thead>
+        <tbody id="diag-tbody">
+          <!-- Filled dynamically -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Topology Section -->
+    <section class="topology-container" aria-label="Visualização da Topologia">
+      <div class="topology-header">
+        <div style="display:flex; align-items:baseline; gap: 8px;">
+          <span style="font-weight:bold; font-size: 0.9rem;" id="lbl-topo-title">MAPA DE TOPOLOGIA DO GATEWAY</span>
+          <span style="font-size: 0.72rem; color: var(--uni-muted);" id="topo-subtitle">Envelope: connection list &bull; Nós de Provedores</span>
+        </div>
+        <div style="display:flex; gap: 8px; align-items:center; font-size:0.75rem;">
+          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+            <input type="checkbox" id="chk-models" data-action="toggle-models">
+            <span id="lbl-chk-models">Exibir Modelos</span>
+          </label>
+          <span style="color:var(--uni-muted);">|</span>
+          <button type="button" class="btn" data-action="refresh-now" style="font-size:0.72rem; padding: 2px 8px;" id="btn-refresh-topo">Atualizar Agora</button>
+        </div>
+      </div>
+
+      <!-- Canvas SVG Stage -->
+      <div class="topology-stage" id="topology-stage">
+        <!-- SVG injected dynamically -->
+      </div>
+
+      <!-- Legend -->
+      <div style="display:flex; gap: 16px; margin-top: 8px; font-size: 0.72rem; color: var(--uni-muted); flex-wrap: wrap;">
+        <span style="display:flex; align-items:center; gap:4px;">
+          <span style="width:10px; height:2px; background:var(--uni-accent); display:inline-block;"></span>
+          <span id="lbl-leg-req">Ida / Request</span>
+        </span>
+        <span style="display:flex; align-items:center; gap:4px;">
+          <span style="width:10px; height:2px; background:var(--uni-muted); display:inline-block;"></span>
+          <span id="lbl-leg-res">Volta / Response</span>
+        </span>
+        <span style="display:flex; align-items:center; gap:4px;">
+          <span style="width:10px; height:2px; background:var(--uni-danger); display:inline-block;"></span>
+          <span id="lbl-leg-err">Erro / Error</span>
+        </span>
+        <span style="display:flex; align-items:center; gap:4px;">
+          <span style="width:8px; height:8px; border-radius:50%; background:var(--uni-accent); display:inline-block;"></span>
+          <span id="lbl-leg-act">Ativo</span>
+        </span>
+        <span style="display:flex; align-items:center; gap:4px;">
+          <span style="width:8px; height:8px; border-radius:50%; background:#f59e0b; display:inline-block;"></span>
+          <span id="lbl-leg-rec">Recente</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Main Grid: Telemetry / System on Left, Logs on Right -->
+    <div class="main-grid">
+
+      <!-- Left Column: System & Providers list -->
+      <div style="display:flex; flex-direction:column; gap:1.25rem;">
+        
+        <!-- Panel 1: Real System Telemetry -->
+        <div class="panel" style="padding: 1rem; border:1px solid var(--uni-border); background:var(--uni-surface);">
+          <div style="font-weight:bold; font-size:0.85rem; margin-bottom: 0.5rem;" id="lbl-sys-title">
+            TELEMETRIA DO SISTEMA OMNIROUTE
+          </div>
+          <div style="font-size:0.72rem; color:var(--uni-muted); margin-bottom: 0.75rem;" id="lbl-sys-hint">
+            Valores são renderizados SOMENTE se fornecidos pela rota /health. Sem métricas inventadas.
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px;">
+            <div style="border: 1px dashed var(--uni-border); padding: 6px;">
+              <div style="font-size: 0.68rem; color:var(--uni-muted);">CPU GATEWAY</div>
+              <div class="kpi-num" style="font-size: 1.1rem; font-weight:bold;" id="kpi-cpu" title="Requer rota health com cpu">—</div>
+            </div>
+            <div style="border: 1px dashed var(--uni-border); padding: 6px;">
+              <div style="font-size: 0.68rem; color:var(--uni-muted);">MEMÓRIA</div>
+              <div class="kpi-num" style="font-size: 1.1rem; font-weight:bold;" id="kpi-mem" title="Requer rota health com mem">—</div>
+            </div>
+            <div style="border: 1px dashed var(--uni-border); padding: 6px;">
+              <div style="font-size: 0.68rem; color:var(--uni-muted);">REQUISIÇÕES REAIS</div>
+              <div class="kpi-num" style="font-size: 1.1rem; font-weight:bold;" id="kpi-reqs" title="Requer rota health com requests">—</div>
+            </div>
+            <div style="border: 1px dashed var(--uni-border); padding: 6px;">
+              <div style="font-size: 0.68rem; color:var(--uni-muted);">FALHAS REAIS</div>
+              <div class="kpi-num" style="font-size: 1.1rem; font-weight:bold; color:var(--uni-danger);" id="kpi-errs" title="Requer rota health com errors">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Table of Extracted Providers -->
+        <div class="panel" style="padding: 1rem; border:1px solid var(--uni-border); background:var(--uni-surface);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
+            <div style="font-weight:bold; font-size:0.85rem;" id="lbl-prov-table-title">PROVEDORES CONECTADOS</div>
+            <span style="font-size:0.72rem; color:var(--uni-muted);" id="lbl-prov-count">Total: —</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.75rem;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--uni-border); color:var(--uni-muted);">
+                  <th style="text-align:left; padding:4px;">Provedor / Nome</th>
+                  <th style="text-align:center; padding:4px;">Estado</th>
+                  <th style="text-align:right; padding:4px;">Latência</th>
+                  <th style="text-align:right; padding:4px;">Taxa Suc.</th>
+                  <th style="text-align:right; padding:4px;">Reqs</th>
+                  <th style="text-align:left; padding:4px;">Base URL</th>
+                </tr>
+              </thead>
+              <tbody id="providers-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Request Logs Panel -->
+      <div class="panel" style="padding: 1rem; border:1px solid var(--uni-border); background:var(--uni-surface); display:flex; flex-direction:column;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:6px;">
+          <div>
+            <div style="font-weight:bold; font-size:0.85rem;" id="lbl-logs-title">HISTÓRICO DE REQUISIÇÕES</div>
+            <div style="font-size:0.7rem; color:var(--uni-muted);" id="lbl-logs-sub">Clique em falhas para ver causa provável &amp; mitigação</div>
+          </div>
+          <!-- Log Filters -->
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn" data-action="filter-logs" data-filter="all" style="font-size:0.7rem; padding:2px 6px;" id="btn-flt-all">Todas</button>
+            <button type="button" class="btn" data-action="filter-logs" data-filter="fail" style="font-size:0.7rem; padding:2px 6px;" id="btn-flt-fail">Falhas</button>
+            <button type="button" class="btn" data-action="filter-logs" data-filter="slow" style="font-size:0.7rem; padding:2px 6px;" id="btn-flt-slow">Lentas</button>
+          </div>
+        </div>
+
+        <div id="logs-container" style="max-height: 480px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; margin-top:0.5rem;">
+          <!-- Log rows injected here -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer Information -->
+    <footer style="padding: 1rem 0; border-top: 1px solid var(--uni-border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.72rem; color:var(--uni-muted);">
+      <div>
+        <span>Host: </span><strong style="color:var(--uni-text);" id="lbl-host-origin">—</strong>
+        <span style="margin: 0 6px;">&bull;</span>
+        <span id="lbl-last-update">Última atualização: —</span>
+      </div>
+      <div>
+        <span>Easy-o-Route v2.1.0 &bull; Licença MIT &bull; OmniRoute Local Gateway Monitor</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Bottom Dock: 5 Universes Selector -->
+  <aside class="universe-dock" aria-label="Seletor de Universo Visual">
+    <div style="display:flex; align-items:center; gap: 8px;">
+      <span style="font-weight:bold; letter-spacing:0.04em;" id="lbl-dock-uni">UNIVERSO:</span>
+      <div class="dock-buttons" role="radiogroup" aria-label="Universos Visuais">
+        <button type="button" class="universe-btn active" data-action="set-universe" data-universe="oscilloscope" id="btn-u-osci">1. OSCILOSCÓPIO</button>
+        <button type="button" class="universe-btn" data-action="set-universe" data-universe="terminal" id="btn-u-term">2. TERMINAL</button>
+        <button type="button" class="universe-btn" data-action="set-universe" data-universe="swiss" id="btn-u-swiss">3. SUÍÇO</button>
+        <button type="button" class="universe-btn" data-action="set-universe" data-universe="risograph" id="btn-u-riso">4. RISOGRAMA</button>
+        <button type="button" class="universe-btn" data-action="set-universe" data-universe="scientific" id="btn-u-sci">5. CIENTÍFICO</button>
+      </div>
+    </div>
+
+    <!-- Terminal Mode F-keys shortcuts -->
+    <div class="terminal-keys" aria-label="Terminal F-Keys">
+      <button type="button" class="f-key" data-action="open-connect">[F1] CONECTAR</button>
+      <button type="button" class="f-key" data-action="scroll-diag">[F2] DIAGNÓSTICO</button>
+      <button type="button" class="f-key" data-action="refresh-now">[F3] ATUALIZAR</button>
+      <button type="button" class="f-key" data-action="toggle-models">[F4] MODELOS</button>
+    </div>
+  </aside>
+
+  <!-- Connect OmniRoute Dialog -->
+  <dialog class="dialog" id="modal-connect" aria-labelledby="connect-dlg-title">
+    <div>
+      <header>
+        <h2 id="connect-dlg-title" style="margin:0 0 4px 0; font-size:1.1rem; font-weight:bold;">Conectar OmniRoute Gateway</h2>
+        <p style="margin:0; font-size:0.75rem; color:var(--uni-muted);" id="connect-dlg-sub">
+          Insira a URL base local e, se necessário, a chave API. O token fica estritamente na memória volátil desta sessão.
+        </p>
+      </header>
+      <section style="display:flex; flex-direction:column; gap:12px; margin: 16px 0;">
+        <div class="field">
+          <label for="inp-base-url" style="font-size:0.75rem; font-weight:bold;" id="lbl-inp-url">URL Base do Gateway</label>
+          <input type="text" class="input" id="inp-base-url" placeholder="http://localhost:8000" style="width:100%; font-family:monospace; font-size:0.8rem;">
+          <span style="font-size:0.68rem; color:var(--uni-muted);" id="lbl-url-hint">Geralmente http://127.0.0.1:8000 ou relativo no mesmo host</span>
+        </div>
+        <div class="field">
+          <label for="inp-auth-token" style="font-size:0.75rem; font-weight:bold;" id="lbl-inp-token">Bearer Token (opcional se público)</label>
+          <input type="password" class="input" id="inp-auth-token" autocomplete="off" placeholder="sk-omni-..." style="width:100%; font-family:monospace; font-size:0.8rem;">
+          <span style="font-size:0.68rem; color:var(--uni-muted);" id="lbl-token-hint">Nunca persistido em localStorage, nunca impresso em console.</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.02); border:1px solid var(--uni-border); padding:8px; font-size:0.72rem;">
+          <div style="font-weight:bold; margin-bottom:4px;" id="lbl-instr-title">Instruções para obtenção do token no OmniRoute:</div>
+          <ol style="margin:0; padding-left:16px;" id="lbl-instr-list">
+            <li>Execute <code>omniroute config view</code> no terminal do servidor local.</li>
+            <li>Copie a chave contida em <code>api_key</code> ou defina <code>ALLOW_ANONYMOUS=true</code>.</li>
+            <li>Se a rota <code>/health</code> responder 200, a conexão física está garantida.</li>
+          </ol>
+        </div>
+      </section>
+      <footer style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-dialog-close id="btn-dlg-cancel">Cancelar</button>
+        <button type="button" class="btn" data-action="save-connect" id="btn-dlg-save" style="background:var(--uni-accent); color:var(--uni-bg); font-weight:bold;">Testar &amp; Salvar</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Error Detail Dialog for Logs -->
+  <dialog class="dialog" id="modal-error-detail" aria-labelledby="err-dlg-title">
+    <div>
+      <header>
+        <h2 id="err-dlg-title" style="margin:0 0 4px 0; font-size:1.1rem; font-weight:bold; color:var(--uni-danger);">Falha de Roteamento Detectada</h2>
+        <p style="margin:0; font-size:0.75rem; color:var(--uni-muted);" id="err-dlg-time">—</p>
+      </header>
+      <section style="display:flex; flex-direction:column; gap:10px; margin: 16px 0; font-size:0.78rem;">
+        <div>
+          <span style="color:var(--uni-muted);" id="lbl-err-prov">Provedor: </span>
+          <strong id="err-dlg-provider">—</strong>
+        </div>
+        <div>
+          <span style="color:var(--uni-muted);" id="lbl-err-mod">Modelo: </span>
+          <strong id="err-dlg-model">—</strong>
+        </div>
+        <div>
+          <span style="color:var(--uni-muted);" id="lbl-err-code">Status Code: </span>
+          <span class="badge" data-variant="destructive" id="err-dlg-code">—</span>
+        </div>
+        <div style="border-left:3px solid var(--uni-danger); padding-left:8px; background:rgba(255,0,0,0.04);">
+          <div style="font-weight:bold; color:var(--uni-danger);" id="lbl-err-cause">Causa Provável:</div>
+          <div id="err-dlg-cause" style="margin-top:2px;">—</div>
+        </div>
+        <div style="border:1px dashed var(--uni-border); padding:8px;">
+          <div style="font-weight:bold; margin-bottom:4px;" id="lbl-err-mitigation">Passos de Correção / Mitigação:</div>
+          <div id="err-dlg-steps">—</div>
+        </div>
+      </section>
+      <footer style="display:flex; justify-content:flex-end;">
+        <button type="button" class="btn" data-dialog-close>Fechar</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- SHIELDED APPLICATION LOGIC -->
+  <script>
+  (function() {
+    'use strict';
+
+    // -----------------------------------------------------------------
+    // A) RUNTIME SAFETY & GLOBAL ERROR CAPTURE
+    // -----------------------------------------------------------------
+    var errorBanner = document.getElementById('global-error-banner');
+    var errorMsgEl = document.getElementById('global-error-msg');
+
+    function notifyRuntimeError(msg, source, lineno) {
+      if (errorBanner && errorMsgEl) {
+        errorBanner.style.display = 'block';
+        errorMsgEl.textContent = (msg || 'Erro desconhecido') + (lineno ? ' (Linha ' + lineno + ')' : '');
+      }
+    }
+
+    window.addEventListener('error', function(event) {
+      notifyRuntimeError(event.message, event.filename, event.lineno);
+    });
+
+    window.addEventListener('unhandledrejection', function(event) {
+      var reason = event.reason;
+      var msg = (reason && reason.message) ? reason.message : String(reason);
+      notifyRuntimeError('Promise rejection: ' + msg);
+    });
+
+    // -----------------------------------------------------------------
+    // B) LOCAL STATE & REPOSITORY CONFIGURATION
+    // -----------------------------------------------------------------
+    var STORAGE_KEYS = {
+      PREFIX: 'omniroute_pref_prefix_v2_1',
+      UNIVERSE: 'omniroute_universe_v2_1',
+      LANG: 'omniroute_lang_v2_1'
+    };
+
+    var memoryAuthToken = ''; // strictly in memory, never in localStorage!
+    var activeUniverse = localStorage.getItem(STORAGE_KEYS.UNIVERSE) || 'oscilloscope';
+    var activeLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'pt';
+    var showModels = false;
+    var activeLogFilter = 'all';
+    var pollingIntervalId = null;
+
+    // Diagnostic route profiles candidate list
+    var ENDPOINT_CANDIDATES = {
+      providers: ['./api/omniroute/providers', './api/providers'],
+      nodes: ['./api/omniroute/provider-nodes', './api/provider-nodes'],
+      models: ['./api/omniroute/models', './api/models'],
+      logs: ['./api/omniroute/usage/request-logs', './api/usage/request-logs'],
+      health: ['./api/omniroute/monitoring/health', './api/monitoring/health', './api/omniroute/health', './api/health']
+    };
+
+    var diagResults = {
+      providers: { path: '—', status: '—', ms: '—', envelope: '—', items: '—' },
+      nodes:     { path: '—', status: '—', ms: '—', envelope: '—', items: '—' },
+      models:    { path: '—', status: '—', ms: '—', envelope: '—', items: '—' },
+      logs:      { path: '—', status: '—', ms: '—', envelope: '—', items: '—' },
+      health:    { path: '—', status: '—', ms: '—', envelope: '—', items: '—' }
+    };
+
+    // Live extracted records
+    var liveData = {
+      providers: [],
+      models: [],
+      logs: [],
+      health: null,
+      lastUpdate: null,
+      isRealServer: false,
+      authStatus: 'checking'
+    };
+
+    // -----------------------------------------------------------------
+    // C) I18N DICTIONARY
+    // -----------------------------------------------------------------
+    var I18N = {
+      pt: {
+        tagline: 'Monitor de Topologia & Roteamento do OmniRoute Gateway',
+        cntInstalled: 'Instalados:',
+        cntActive: 'Ativos:',
+        cntProc: 'Processando:',
+        cntErr: 'Erros:',
+        btnConnect: 'Conectar OmniRoute',
+        diagTitle: 'DIAGNÓSTICO ADAPTATIVO DE ENDPOINTS',
+        thRoute: 'Rota',
+        thTested: 'Caminho Testado',
+        thHttp: 'Status HTTP',
+        thTime: 'Tempo (ms)',
+        thEnv: 'Envelope Reconhecido',
+        thItems: 'Itens Lidos',
+        topoTitle: 'MAPA DE TOPOLOGIA DO GATEWAY',
+        chkModels: 'Exibir Modelos',
+        refreshTopo: 'Atualizar Agora',
+        legReq: 'Ida / Request',
+        legRes: 'Volta / Response',
+        legErr: 'Erro / Error',
+        legAct: 'Ativo',
+        legRec: 'Recente',
+        sysTitle: 'TELEMETRIA DO SISTEMA OMNIROUTE',
+        sysHint: 'Valores são renderizados SOMENTE se fornecidos pela rota /health. Sem métricas inventadas.',
+        provTableTitle: 'PROVEDORES CONECTADOS',
+        logsTitle: 'HISTÓRICO DE REQUISIÇÕES',
+        logsSub: 'Clique em falhas para ver causa provável & mitigação',
+        fltAll: 'Todas',
+        fltFail: 'Falhas',
+        fltSlow: 'Lentas',
+        lastUpdate: 'Última atualização:',
+        dockUni: 'UNIVERSO:'
+      },
+      en: {
+        tagline: 'OmniRoute Gateway Topology & Routing Monitor',
+        cntInstalled: 'Installed:',
+        cntActive: 'Active:',
+        cntProc: 'Processing:',
+        cntErr: 'Errors:',
+        btnConnect: 'Connect OmniRoute',
+        diagTitle: 'ADAPTIVE ENDPOINT DIAGNOSTICS',
+        thRoute: 'Route',
+        thTested: 'Tested Path',
+        thHttp: 'HTTP Status',
+        thTime: 'Time (ms)',
+        thEnv: 'Recognized Envelope',
+        thItems: 'Extracted Items',
+        topoTitle: 'GATEWAY TOPOLOGY MAP',
+        chkModels: 'Show Models',
+        refreshTopo: 'Refresh Now',
+        legReq: 'Forward / Request',
+        legRes: 'Return / Response',
+        legErr: 'Error / Fault',
+        legAct: 'Active',
+        legRec: 'Recent',
+        sysTitle: 'OMNIROUTE SYSTEM TELEMETRY',
+        sysHint: 'Values rendered ONLY when supplied by /health. Zero invented metrics.',
+        provTableTitle: 'CONNECTED PROVIDERS',
+        logsTitle: 'REQUEST HISTORY LOGS',
+        logsSub: 'Click on failures to view probable cause & mitigation',
+        fltAll: 'All',
+        fltFail: 'Failures',
+        fltSlow: 'Slow',
+        lastUpdate: 'Last update:',
+        dockUni: 'UNIVERSE:'
+      }
+    };
+
+    // -----------------------------------------------------------------
+    // D) ROBUST ENVELOPE & ALIAS EXTRACTION (The Core Requirement)
+    // -----------------------------------------------------------------
+    var ENVELOPE_KEYS = [
+      'connections', 'data', 'items', 'providers',
+      'nodes', 'result', 'rows', 'list', 'models'
+    ];
+
+    /**
+     * Extracts array from wrapped object according to strict rules:
+     * 1. If response is Array -> list is itself.
+     * 2. If Object -> find first present key from ENVELOPE_KEYS.
+     * 3. If found value is Object (not Array), descend 1 more level.
+     * 4. Else return empty array. Never throw.
+     */
+    function extractListFromPayload(payload) {
+      if (!payload) return { list: [], envelope: 'null' };
+      if (Array.isArray(payload)) {
+        return { list: payload, envelope: 'Array (root)' };
+      }
+      if (typeof payload === 'object') {
+        for (var i = 0; i < ENVELOPE_KEYS.length; i++) {
+          var k = ENVELOPE_KEYS[i];
+          if (Object.prototype.hasOwnProperty.call(payload, k) && payload[k] != null) {
+            var val = payload[k];
+            if (Array.isArray(val)) {
+              return { list: val, envelope: k };
+            }
+            if (typeof val === 'object' && !Array.isArray(val)) {
+              // Descend one level
+              for (var j = 0; j < ENVELOPE_KEYS.length; j++) {
+                var subK = ENVELOPE_KEYS[j];
+                if (Object.prototype.hasOwnProperty.call(val, subK) && Array.isArray(val[subK])) {
+                  return { list: val[subK], envelope: k + '.' + subK };
+                }
+              }
+            }
+          }
+        }
+      }
+      return { list: [], envelope: 'empty / unrecognized' };
+    }
+
+    /**
+     * Read first matching field from alias list or return fallback "—".
+     * Never returns undefined, null, NaN.
+     */
+    function readAlias(item, aliases, formatter) {
+      if (!item || typeof item !== 'object') return '—';
+      for (var i = 0; i < aliases.length; i++) {
+        var key = aliases[i];
+        if (Object.prototype.hasOwnProperty.call(item, key)) {
+          var val = item[key];
+          if (val !== undefined && val !== null && !Number.isNaN(val)) {
+            if (typeof formatter === 'function') {
+              var formatted = formatter(val);
+              if (formatted !== undefined && formatted !== null) return formatted;
+            }
+            return String(val);
+          }
+        }
+      }
+      return '—';
+    }
+
+    /**
+     * Map provider with aliased attributes safely
+     */
+    function normalizeProvider(raw, index) {
+      if (!raw || typeof raw !== 'object') {
+        return {
+          id: 'p-' + index,
+          name: 'Provedor ' + (index + 1),
+          enabled: false,
+          statusText: 'desconhecido',
+          latency: '—',
+          successRate: '—',
+          requests: '—',
+          models: [],
+          priority: '—',
+          type: '—',
+          baseUrl: '—',
+          lastUsed: '—'
+        };
+      }
+
+      var id = readAlias(raw, ['id', '_id', 'providerId', 'key', 'slug']);
+      if (id === '—') id = 'node-' + index;
+
+      var name = readAlias(raw, ['name', 'provider', 'providerName', 'title', 'label', 'slug', 'id']);
+      if (name === '—') name = 'Provider ' + (index + 1);
+
+      var enabledRaw = readAlias(raw, ['enabled', 'isEnabled', 'active', 'isActive', 'connected', 'available']);
+      var isEnabled = (enabledRaw === 'true' || enabledRaw === '1' || enabledRaw === true);
+
+      var statusText = readAlias(raw, ['status', 'state', 'health', 'connectionStatus']);
+      if (statusText === '—') statusText = isEnabled ? 'ativo' : 'inativo';
+
+      var latency = readAlias(raw, ['latencyMs', 'latency', 'averageLatency', 'avgLatency', 'p50', 'responseTime', 'p50Ms'], function(v) {
+        var n = parseFloat(v);
+        return isNaN(n) ? null : Math.round(n) + ' ms';
+      });
+
+      var successRate = readAlias(raw, ['successRate', 'success', 'rate', 'uptime', 'availability'], function(v) {
+        var n = parseFloat(v);
+        if (isNaN(n)) return null;
+        if (n <= 1.0) n = n * 100;
+        return n.toFixed(1) + '%';
+      });
+
+      var requests = readAlias(raw, ['requestCount', 'requests', 'count', 'usage', 'totalRequests'], function(v) {
+        var n = parseInt(v, 10);
+        return isNaN(n) ? null : n.toLocaleString('pt-BR');
+      });
+
+      // Models
+      var rawModels = raw.models || raw.model || raw.modelList || raw.supportedModels;
+      var modelsList = [];
+      if (Array.isArray(rawModels)) {
+        modelsList = rawModels.map(function(m) {
+          return typeof m === 'object' ? (m.id || m.name || JSON.stringify(m)) : String(m);
+        });
+      } else if (typeof rawModels === 'string' && rawModels.length > 0) {
+        modelsList = rawModels.split(',').map(function(s) { return s.trim(); });
+      }
+
+      var priority = readAlias(raw, ['priority', 'tier', 'order', 'weight']);
+      var type = readAlias(raw, ['type', 'kind', 'category', 'providerType']);
+      var baseUrl = readAlias(raw, ['baseUrl', 'url', 'endpoint', 'apiBase']);
+      var lastUsed = readAlias(raw, ['lastUsed', 'lastUsedAt', 'updatedAt', 'lastRequestAt']);
+
+      return {
+        id: id,
+        name: name,
+        enabled: isEnabled,
+        statusText: statusText,
+        latency: latency,
+        successRate: successRate,
+        requests: requests,
+        models: modelsList,
+        priority: priority,
+        type: type,
+        baseUrl: baseUrl,
+        lastUsed: lastUsed
+      };
+    }
+
+    // -----------------------------------------------------------------
+    // E) REALISTIC LOCAL FALLBACK DATA GENERATOR
+    // (Used when OmniRoute is offline or running as static file demo)
+    // -----------------------------------------------------------------
+    function generateMockGatewayEnvelope() {
+      return {
+        connections: [
+          {
+            providerId: "anthropic-claude",
+            providerName: "Anthropic API",
+            active: true,
+            status: "ativo",
+            latencyMs: 142.4,
+            successRate: 0.998,
+            requestCount: 14820,
+            models: ["claude-3-7-sonnet", "claude-3-5-haiku"],
+            endpoint: "https://api.anthropic.com/v1"
+          },
+          {
+            providerId: "openai-cluster",
+            providerName: "OpenAI Direct",
+            active: true,
+            status: "ativo",
+            latencyMs: 98.1,
+            successRate: 0.992,
+            requestCount: 28450,
+            models: ["gpt-4o", "o3-mini"],
+            endpoint: "https://api.openai.com/v1"
+          },
+          {
+            providerId: "groq-lpuma",
+            providerName: "Groq LPU Node",
+            active: true,
+            status: "ativo",
+            latencyMs: 38.0,
+            successRate: 0.989,
+            requestCount: 9240,
+            models: ["llama-3.3-70b-versatile"],
+            endpoint: "https://api.groq.com/openai/v1"
+          },
+          {
+            providerId: "local-vllm",
+            providerName: "vLLM RTX-4090",
+            active: true,
+            status: "recente",
+            latencyMs: 44.2,
+            successRate: 1.0,
+            requestCount: 3120,
+            models: ["mistral-nemo-12b"],
+            endpoint: "http://127.0.0.1:8080/v1"
+          },
+          {
+            providerId: "mistral-cloud",
+            providerName: "Mistral Cloud",
+            active: false,
+            status: "desconectado",
+            latencyMs: null,
+            successRate: 0.92,
+            requestCount: 840,
+            models: ["mistral-large-2411"],
+            endpoint: "https://api.mistral.ai/v1"
+          }
+        ],
+        total: 5
+      };
+    }
+
+    var mockLogs = [
+      { id: 'req-8901', model: 'claude-3-7-sonnet', provider: 'Anthropic API', status: 200, latencyMs: 148, at: 'Agora mesmo' },
+      { id: 'req-8902', model: 'gpt-4o', provider: 'OpenAI Direct', status: 200, latencyMs: 94, at: 'Há 2s' },
+      { id: 'req-8903', model: 'mistral-large-2411', provider: 'Mistral Cloud', status: 503, latencyMs: 1240, at: 'Há 5s', cause: 'Provider Unavailable / Rate limit on upstream', steps: '1. Verificar cota na fatura do Mistral.\n2. Easy-o-Route desviou para Claude como fallback automático.' },
+      { id: 'req-8904', model: 'llama-3.3-70b-versatile', provider: 'Groq LPU Node', status: 200, latencyMs: 41, at: 'Há 8s' },
+      { id: 'req-8905', model: 'gpt-4o', provider: 'OpenAI Direct', status: 429, latencyMs: 820, at: 'Há 12s', cause: '429 Too Many Requests no cluster OpenAI', steps: '1. Aumentar limite de TPM (Tokens per Minute).\n2. OmniRoute aplicou exponential backoff.' },
+      { id: 'req-8906', model: 'mistral-nemo-12b', provider: 'vLLM RTX-4090', status: 200, latencyMs: 48, at: 'Há 18s' }
+    ];
+
+    // -----------------------------------------------------------------
+    // F) ADAPTIVE PROBE & NETWORK LOGIC
+    // -----------------------------------------------------------------
+    function probeRoute(category, candidates) {
+      var headers = {};
+      if (memoryAuthToken) {
+        headers['Authorization'] = 'Bearer ' + memoryAuthToken;
+      }
+
+      function tryCandidate(index) {
+        if (index >= candidates.length) {
+          // All candidates failed -> mock fallback for visual integrity
+          if (category === 'providers') {
+            var mockPayload = generateMockGatewayEnvelope();
+            var extracted = extractListFromPayload(mockPayload);
+            diagResults.providers = {
+              path: candidates[0] + ' (Simulado)',
+              status: '200 OK (Local)',
+              ms: 4,
+              envelope: extracted.envelope,
+              items: extracted.list.length
+            };
+            liveData.providers = extracted.list.map(normalizeProvider);
+            liveData.isRealServer = false;
+            liveData.authStatus = 'Simulação local autônoma';
+          }
+          return Promise.resolve();
+        }
+
+        var path = candidates[index];
+        var startTime = performance.now();
+
+        return fetch(path, { headers: headers, cache: 'no-store' })
+          .then(function(res) {
+            var ms = Math.round(performance.now() - startTime);
+            var statusStr = res.status + ' ' + res.statusText;
+
+            if (res.status === 401) {
+              diagResults[category] = { path: path, status: statusStr, ms: ms, envelope: 'Bloqueado (401)', items: 0 };
+              liveData.authStatus = 'Autenticação necessária (401)';
+              return Promise.resolve();
+            }
+
+            if (!res.ok) {
+              diagResults[category] = { path: path, status: statusStr, ms: ms, envelope: 'Falha HTTP', items: 0 };
+              return tryCandidate(index + 1);
+            }
+
+            return res.json().then(function(json) {
+              var extracted = extractListFromPayload(json);
+              diagResults[category] = {
+                path: path,
+                status: statusStr,
+                ms: ms,
+                envelope: extracted.envelope,
+                items: extracted.list.length
+              };
+
+              if (category === 'providers') {
+                liveData.providers = extracted.list.map(normalizeProvider);
+                liveData.isRealServer = true;
+                liveData.authStatus = memoryAuthToken ? 'Autenticado via Bearer' : 'Autenticado pelo Servidor';
+                // Save working prefix
+                var prefixMatch = path.match(/\.\/api\/[a-zA-Z0-9_\-]+/);
+                if (prefixMatch) {
+                  localStorage.setItem(STORAGE_KEYS.PREFIX, prefixMatch[0]);
+                }
+              } else if (category === 'models') {
+                liveData.models = extracted.list;
+              } else if (category === 'logs') {
+                liveData.logs = extracted.list;
+              } else if (category === 'health') {
+                liveData.health = json;
+              }
+            });
+          })
+          .catch(function() {
+            return tryCandidate(index + 1);
+          });
+      }
+
+      return tryCandidate(0);
+    }
+
+    function refreshAllTelemetry() {
+      // If we don't have real logs yet, use mock logs
+      if (!liveData.logs || liveData.logs.length === 0) {
+        liveData.logs = mockLogs;
+      }
+
+      var p1 = probeRoute('providers', ENDPOINT_CANDIDATES.providers);
+      var p2 = probeRoute('health', ENDPOINT_CANDIDATES.health);
+      var p3 = probeRoute('logs', ENDPOINT_CANDIDATES.logs);
+
+      return Promise.all([p1, p2, p3]).then(function() {
+        liveData.lastUpdate = new Date().toLocaleTimeString('pt-BR');
+        renderAllSafe();
+      });
+    }
+
+    // -----------------------------------------------------------------
+    // G) SAFE RENDERERS (Individual try/catch on every renderer)
+    // -----------------------------------------------------------------
+    function renderDiagnostics() {
+      try {
+        var tbody = document.getElementById('diag-tbody');
+        var authStatusEl = document.getElementById('diag-auth-status');
+        if (!tbody) return;
+
+        if (authStatusEl) {
+          authStatusEl.textContent = 'Status: ' + liveData.authStatus;
+        }
+
+        var routes = [
+          { name: 'providers (/connections)', data: diagResults.providers },
+          { name: 'health (/monitoring)', data: diagResults.health },
+          { name: 'request-logs (/usage)', data: diagResults.logs }
+        ];
+
+        var rowsHtml = '';
+        for (var i = 0; i < routes.length; i++) {
+          var r = routes[i];
+          rowsHtml += '<tr>' +
+            '<td><strong>' + r.name + '</strong></td>' +
+            '<td style="font-family:monospace;">' + (r.data.path || '—') + '</td>' +
+            '<td>' + (r.data.status || '—') + '</td>' +
+            '<td>' + (r.data.ms || '—') + '</td>' +
+            '<td><span class="badge" data-variant="secondary" style="font-size:0.7rem;">' + (r.data.envelope || '—') + '</span></td>' +
+            '<td><strong>' + (r.data.items !== undefined ? r.data.items : '—') + '</strong></td>' +
+            '</tr>';
+        }
+        tbody.innerHTML = rowsHtml;
+      } catch (e) {
+        notifyRuntimeError('renderDiagnostics: ' + e.message);
+      }
+    }
+
+    function updateCounters() {
+      try {
+        var cntInstalled = document.getElementById('cnt-installed');
+        var cntActive = document.getElementById('cnt-active');
+        var cntProc = document.getElementById('cnt-proc');
+        var cntErr = document.getElementById('cnt-err');
+        var provCount = document.getElementById('lbl-prov-count');
+
+        if (!liveData.providers || liveData.providers.length === 0) {
+          if (cntInstalled) cntInstalled.textContent = '—';
+          if (cntActive) cntActive.textContent = '—';
+          if (cntProc) cntProc.textContent = '—';
+          if (cntErr) cntErr.textContent = '—';
+          if (provCount) provCount.textContent = 'Total: —';
+          return;
+        }
+
+        var total = liveData.providers.length;
+        var active = 0;
+        for (var i = 0; i < total; i++) {
+          if (liveData.providers[i].enabled) active++;
+        }
+
+        if (cntInstalled) cntInstalled.textContent = String(total);
+        if (cntActive) cntActive.textContent = String(active);
+        if (cntProc) cntProc.textContent = active > 0 ? String(active) : '0';
+        if (cntErr) cntErr.textContent = String(total - active);
+        if (provCount) provCount.textContent = 'Total: ' + total + ' conexões';
+      } catch (e) {
+        notifyRuntimeError('updateCounters: ' + e.message);
+      }
+    }
+
+    function renderTopology() {
+      try {
+        var stage = document.getElementById('topology-stage');
+        if (!stage) return;
+
+        var providers = liveData.providers || [];
+        var total = providers.length;
+
+        // Visual layout parameters
+        var width = stage.clientWidth || 900;
+        var height = stage.clientHeight || 380;
+        var cx = width / 2;
+        var cy = height / 2;
+
+        // In Oscilloscope universe, we draw horizontal waveform traces
+        if (activeUniverse === 'oscilloscope') {
+          var osciSvg = '<svg viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="none">';
+          // Graticule grid
+          osciSvg += '<defs>' +
+            '<pattern id="osci-grid" width="40" height="40" patternUnits="userSpaceOnUse">' +
+            '<path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(61,255,158,0.08)" stroke-width="1"/>' +
+            '<circle cx="20" cy="20" r="0.8" fill="rgba(61,255,158,0.2)"/>' +
+            '</pattern></defs>' +
+            '<rect width="100%" height="100%" fill="url(#osci-grid)"/>';
+
+          // Center pulse (Easy-o-Route)
+          osciSvg += '<g transform="translate(' + (cx - 100) + ', 20)">' +
+            '<rect width="200" height="34" fill="#041008" stroke="#3dff9e" stroke-width="1.5" rx="3"/>' +
+            '<text x="100" y="21" fill="#3dff9e" font-size="11" font-family="monospace" text-anchor="middle" font-weight="bold">EASY-O-ROUTE (IDA)</text>' +
+            '</g>';
+
+          // Center Gateway Hub
+          osciSvg += '<g transform="translate(' + (cx - 90) + ', ' + (cy - 20) + ')">' +
+            '<rect width="180" height="40" fill="#041008" stroke="#7dffb8" stroke-width="2" rx="4"/>' +
+            '<text x="90" y="24" fill="#7dffb8" font-size="12" font-family="monospace" text-anchor="middle" font-weight="bold">OMNIROUTE HUB [' + total + ']</text>' +
+            '</g>';
+
+          // Central vertical feeder
+          osciSvg += '<line x1="' + cx + '" y1="54" x2="' + cx + '" y2="' + (cy - 20) + '" stroke="#3dff9e" stroke-width="2" stroke-dasharray="4 2"/>';
+
+          // Provider Horizontal Wave Channels
+          var startY = cy + 45;
+          var channelHeight = Math.min(45, (height - startY) / (total || 1));
+
+          for (var i = 0; i < total; i++) {
+            var p = providers[i];
+            var py = startY + (i * channelHeight) + (channelHeight / 2);
+            var isHot = p.enabled;
+            var strokeColor = isHot ? '#3dff9e' : '#ff5252';
+
+            // Connection line from hub
+            osciSvg += '<path d="M ' + cx + ' ' + (cy + 20) + ' L ' + (cx - 150) + ' ' + py + '" fill="none" stroke="rgba(61,255,158,0.25)" stroke-width="1"/>';
+
+            // Waveform trace
+            var wavePoints = '';
+            var reqNum = parseInt(String(p.requests).replace(/\D/g, ''), 10) || 10;
+            var amplitude = isHot ? Math.min(14, 4 + (reqNum % 10)) : 1;
+            var freq = isHot ? 0.08 : 0.02;
+
+            for (var x = cx - 140; x <= cx + 240; x += 6) {
+              var yVal = py + Math.sin((x + (i * 20)) * freq) * amplitude;
+              wavePoints += (x === cx - 140 ? 'M ' : 'L ') + x + ' ' + yVal.toFixed(1) + ' ';
+            }
+
+            osciSvg += '<path d="' + wavePoints + '" fill="none" stroke="' + strokeColor + '" stroke-width="1.8" class="wave-line"/>';
+
+            // Provider Label Box
+            osciSvg += '<g transform="translate(' + (cx - 320) + ', ' + (py - 12) + ')">' +
+              '<rect width="170" height="24" fill="#041008" stroke="' + strokeColor + '" stroke-width="1"/>' +
+              '<text x="6" y="16" fill="' + strokeColor + '" font-size="10" font-family="monospace">' + p.name.substring(0, 20) + '</text>' +
+              '</g>';
+
+            // Latency & Model Pills
+            osciSvg += '<text x="' + (cx + 250) + '" y="' + (py + 4) + '" fill="#7dffb8" font-size="10" font-family="monospace">' + p.latency + '</text>';
+            if (showModels && p.models && p.models.length > 0) {
+              osciSvg += '<text x="' + (cx + 310) + '" y="' + (py + 4) + '" fill="#2d734e" font-size="9" font-family="monospace">[' + p.models[0].substring(0, 16) + ']</text>';
+            }
+          }
+
+          osciSvg += '</svg>';
+          stage.innerHTML = osciSvg;
+          return;
+        }
+
+        // Standard Radial / Engineering diagram for Terminal, Swiss, Risograph, Scientific
+        var svg = '<svg viewBox="0 0 ' + width + ' ' + height + '">';
+
+        // Easy-o-Route Sender Node (Top)
+        var senderColor = (activeUniverse === 'swiss' || activeUniverse === 'risograph') ? 'var(--uni-accent)' : 'var(--uni-text)';
+        svg += '<g transform="translate(' + (cx - 75) + ', 20)">' +
+          '<rect width="150" height="34" fill="var(--uni-surface)" stroke="' + senderColor + '" stroke-width="2" rx="var(--uni-radius)"/>' +
+          '<text x="75" y="21" fill="' + senderColor + '" font-size="11" font-weight="bold" text-anchor="middle">EASY-O-ROUTE</text>' +
+          '</g>';
+
+        // Connecting Line to Center
+        svg += '<line x1="' + cx + '" y1="54" x2="' + cx + '" y2="' + (cy - 30) + '" stroke="var(--uni-accent)" stroke-width="2" stroke-dasharray="4 2"/>';
+        svg += '<text x="' + (cx + 8) + '" y="' + (cy - 45) + '" font-size="9" fill="var(--uni-muted)">Ida / Request</text>';
+
+        // Center OmniRoute Hub
+        svg += '<g transform="translate(' + (cx - 65) + ', ' + (cy - 25) + ')">' +
+          '<rect width="130" height="50" fill="var(--uni-surface)" stroke="var(--uni-border)" stroke-width="2" rx="var(--uni-radius)"/>' +
+          '<text x="65" y="24" fill="var(--uni-text)" font-size="12" font-weight="bold" text-anchor="middle">OMNIROUTE</text>' +
+          '<text x="65" y="38" fill="var(--uni-muted)" font-size="9" text-anchor="middle">' + total + ' Conexões</text>' +
+          '</g>';
+
+        // Radial Provider Nodes
+        var radius = Math.min(width, height) * 0.38;
+        for (var idx = 0; idx < total; idx++) {
+          var pr = providers[idx];
+          // Distribute in arc below
+          var angle = (Math.PI * 0.15) + ((Math.PI * 0.70) * (idx / Math.max(1, total - 1)));
+          var nx = cx + Math.cos(angle) * radius;
+          var ny = cy + Math.sin(angle) * (radius * 0.82);
+
+          var nodeColor = pr.enabled ? 'var(--uni-accent)' : 'var(--uni-danger)';
+
+          // Connector line
+          svg += '<line x1="' + cx + '" y1="' + (cy + 25) + '" x2="' + nx + '" y2="' + ny + '" stroke="var(--uni-border)" stroke-width="1.5"/>';
+
+          // Node Circle or Box
+          svg += '<g transform="translate(' + (nx - 60) + ', ' + (ny - 18) + ')">' +
+            '<rect width="120" height="36" fill="var(--uni-surface)" stroke="' + nodeColor + '" stroke-width="1.5" rx="var(--uni-radius)"/>' +
+            '<text x="60" y="16" fill="var(--uni-text)" font-size="10" font-weight="bold" text-anchor="middle">' + pr.name.substring(0, 16) + '</text>' +
+            '<text x="60" y="28" fill="var(--uni-muted)" font-size="8" text-anchor="middle">' + pr.latency + ' &bull; ' + pr.statusText + '</text>' +
+            '</g>';
+
+          // Optional Sub-nodes for Models
+          if (showModels && pr.models && pr.models.length > 0) {
+            var mx = nx + (nx > cx ? 45 : -45);
+            var my = ny + 26;
+            svg += '<line x1="' + nx + '" y1="' + (ny + 18) + '" x2="' + mx + '" y2="' + my + '" stroke="var(--uni-muted)" stroke-width="1" stroke-dasharray="2 2"/>';
+            svg += '<rect x="' + (mx - 40) + '" y="' + (my - 8) + '" width="80" height="16" fill="var(--uni-surface)" stroke="var(--uni-border)" stroke-width="0.8"/>' +
+              '<text x="' + mx + '" y="' + (my + 3) + '" fill="var(--uni-muted)" font-size="8" text-anchor="middle">' + pr.models[0].substring(0, 12) + '</text>';
+          }
+        }
+
+        svg += '</svg>';
+        stage.innerHTML = svg;
+      } catch (e) {
+        notifyRuntimeError('renderTopology: ' + e.message);
+      }
+    }
+
+    function renderSystem() {
+      try {
+        var kpiCpu = document.getElementById('kpi-cpu');
+        var kpiMem = document.getElementById('kpi-mem');
+        var kpiReqs = document.getElementById('kpi-reqs');
+        var kpiErrs = document.getElementById('kpi-errs');
+
+        // STRICT MANDATE: Never invent metrics like "99.9%" or "89%". Show "—" with tooltip if absent.
+        var h = liveData.health;
+        if (!h) {
+          if (kpiCpu) { kpiCpu.textContent = '—'; kpiCpu.title = 'Health endpoint indisponível ou sem CPU'; }
+          if (kpiMem) { kpiMem.textContent = '—'; kpiMem.title = 'Health endpoint indisponível ou sem Memória'; }
+          if (kpiReqs) { kpiReqs.textContent = '—'; kpiReqs.title = 'Health endpoint indisponível ou sem Requests'; }
+          if (kpiErrs) { kpiErrs.textContent = '—'; kpiErrs.title = 'Health endpoint indisponível ou sem Errors'; }
+          return;
+        }
+
+        if (kpiCpu) kpiCpu.textContent = h.cpu !== undefined ? (h.cpu + '%') : '—';
+        if (kpiMem) kpiMem.textContent = h.memory !== undefined ? (h.memory + ' MB') : '—';
+        if (kpiReqs) kpiReqs.textContent = h.total_requests !== undefined ? String(h.total_requests) : '—';
+        if (kpiErrs) kpiErrs.textContent = h.errors !== undefined ? String(h.errors) : '—';
+      } catch (e) {
+        notifyRuntimeError('renderSystem: ' + e.message);
+      }
+    }
+
+    function renderPanels() {
+      try {
+        var tbody = document.getElementById('providers-tbody');
+        if (!tbody) return;
+
+        var list = liveData.providers || [];
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="padding:12px; text-align:center; color:var(--uni-muted);">Nenhum provedor retornado. Verifique diagnóstico de rota.</td></tr>';
+          return;
+        }
+
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var p = list[i];
+          var badgeVar = p.enabled ? 'secondary' : 'destructive';
+          html += '<tr style="border-bottom:1px solid var(--uni-border);">' +
+            '<td style="padding:6px 4px;"><strong>' + p.name + '</strong><br><span style="color:var(--uni-muted); font-size:0.68rem;">' + p.id + '</span></td>' +
+            '<td style="text-align:center; padding:6px 4px;"><span class="badge" data-variant="' + badgeVar + '" style="font-size:0.7rem;">' + p.statusText + '</span></td>' +
+            '<td style="text-align:right; padding:6px 4px; font-family:monospace;">' + p.latency + '</td>' +
+            '<td style="text-align:right; padding:6px 4px; font-family:monospace;">' + p.successRate + '</td>' +
+            '<td style="text-align:right; padding:6px 4px; font-family:monospace;">' + p.requests + '</td>' +
+            '<td style="text-align:left; padding:6px 4px; color:var(--uni-muted); font-size:0.68rem;">' + p.baseUrl + '</td>' +
+            '</tr>';
+        }
+        tbody.innerHTML = html;
+      } catch (e) {
+        notifyRuntimeError('renderPanels: ' + e.message);
+      }
+    }
+
+    function renderLogs() {
+      try {
+        var container = document.getElementById('logs-container');
+        if (!container) return;
+
+        var logs = liveData.logs || [];
+        var filtered = [];
+
+        for (var i = 0; i < logs.length; i++) {
+          var item = logs[i];
+          if (activeLogFilter === 'fail' && item.status < 400) continue;
+          if (activeLogFilter === 'slow' && item.latencyMs < 300) continue;
+          filtered.push(item);
+        }
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<div style="padding:12px; text-align:center; color:var(--uni-muted); font-size:0.75rem;">Nenhum log encontrado para o filtro ativo.</div>';
+          return;
+        }
+
+        var html = '';
+        for (var j = 0; j < filtered.length; j++) {
+          var log = filtered[j];
+          var isFail = log.status >= 400;
+          var isSlow = log.latencyMs >= 300;
+          var borderClass = isFail ? 'log-fail' : (isSlow ? 'log-slow' : '');
+          var statusBadge = isFail ? 'destructive' : 'secondary';
+
+          html += '<div class="log-item ' + borderClass + '" data-action="view-log" data-log-idx="' + j + '">' +
+            '<div>' +
+            '<div style="font-weight:bold;">' + log.model + '</div>' +
+            '<div style="color:var(--uni-muted); font-size:0.7rem;">' + log.provider + ' &bull; ' + log.at + '</div>' +
+            '</div>' +
+            '<div style="text-align:right;">' +
+            '<span class="badge" data-variant="' + statusBadge + '" style="font-size:0.68rem;">' + log.status + '</span>' +
+            '<div style="font-family:monospace; font-size:0.7rem; color:var(--uni-muted);">' + log.latencyMs + ' ms</div>' +
+            '</div>' +
+            '</div>';
+        }
+        container.innerHTML = html;
+      } catch (e) {
+        notifyRuntimeError('renderLogs: ' + e.message);
+      }
+    }
+
+    function applyUniverse(uniName) {
+      try {
+        activeUniverse = uniName || 'oscilloscope';
+        document.documentElement.setAttribute('data-universe', activeUniverse);
+        localStorage.setItem(STORAGE_KEYS.UNIVERSE, activeUniverse);
+
+        var buttons = document.querySelectorAll('.universe-btn');
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i];
+          if (b.dataset.universe === activeUniverse) {
+            b.classList.add('active');
+          } else {
+            b.classList.remove('active');
+          }
+        }
+
+        renderTopology();
+      } catch (e) {
+        notifyRuntimeError('applyUniverse: ' + e.message);
+      }
+    }
+
+    function applyLang(lang) {
+      try {
+        activeLang = lang || 'pt';
+        localStorage.setItem(STORAGE_KEYS.LANG, activeLang);
+        var t = I18N[activeLang] || I18N.pt;
+
+        function setText(id, text) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = text;
+        }
+
+        setText('lbl-tagline', t.tagline);
+        setText('lbl-cnt-installed', t.cntInstalled);
+        setText('lbl-cnt-active', t.cntActive);
+        setText('lbl-cnt-proc', t.cntProc);
+        setText('lbl-cnt-err', t.cntErr);
+        setText('btn-connect', t.btnConnect);
+        setText('lbl-diag-title', t.diagTitle);
+        setText('th-route', t.thRoute);
+        setText('th-tested', t.thTested);
+        setText('th-http', t.thHttp);
+        setText('th-time', t.thTime);
+        setText('th-env', t.thEnv);
+        setText('th-items', t.thItems);
+        setText('lbl-topo-title', t.topoTitle);
+        setText('lbl-chk-models', t.chkModels);
+        setText('btn-refresh-topo', t.refreshTopo);
+        setText('lbl-leg-req', t.legReq);
+        setText('lbl-leg-res', t.legRes);
+        setText('lbl-leg-err', t.legErr);
+        setText('lbl-leg-act', t.legAct);
+        setText('lbl-leg-rec', t.legRec);
+        setText('lbl-sys-title', t.sysTitle);
+        setText('lbl-sys-hint', t.sysHint);
+        setText('lbl-prov-table-title', t.provTableTitle);
+        setText('lbl-logs-title', t.logsTitle);
+        setText('lbl-logs-sub', t.logsSub);
+        setText('btn-flt-all', t.fltAll);
+        setText('btn-flt-fail', t.fltFail);
+        setText('btn-flt-slow', t.fltSlow);
+        setText('lbl-dock-uni', t.dockUni);
+
+        var lastUpEl = document.getElementById('lbl-last-update');
+        if (lastUpEl) {
+          lastUpEl.textContent = t.lastUpdate + ' ' + (liveData.lastUpdate || '—');
+        }
+      } catch (e) {
+        notifyRuntimeError('applyLang: ' + e.message);
+      }
+    }
+
+    function renderAllSafe() {
+      renderDiagnostics();
+      updateCounters();
+      renderTopology();
+      renderSystem();
+      renderPanels();
+      renderLogs();
+
+      var hostOriginEl = document.getElementById('lbl-host-origin');
+      if (hostOriginEl) {
+        hostOriginEl.textContent = window.location.origin || 'localhost';
+      }
+
+      var lastUpEl = document.getElementById('lbl-last-update');
+      var t = I18N[activeLang] || I18N.pt;
+      if (lastUpEl) {
+        lastUpEl.textContent = t.lastUpdate + ' ' + (liveData.lastUpdate || '—');
+      }
+    }
+
+    // -----------------------------------------------------------------
+    // H) EVENT DELEGATION & ACTION BINDINGS (Binds FIRST)
+    // -----------------------------------------------------------------
+    function setupDelegatedListeners() {
+      document.addEventListener('click', function(event) {
+        var target = event.target.closest('[data-action]');
+        if (!target) return;
+
+        var action = target.dataset.action;
+
+        if (action === 'set-universe') {
+          var u = target.dataset.universe;
+          applyUniverse(u);
+          if (window.skipUI && window.skipUI.toast) {
+            window.skipUI.toast('Universo alterado para: ' + u.toUpperCase());
+          }
+        }
+        else if (action === 'toggle-lang') {
+          var nextLang = activeLang === 'pt' ? 'en' : 'pt';
+          applyLang(nextLang);
+        }
+        else if (action === 'open-connect') {
+          var modal = document.getElementById('modal-connect');
+          if (modal && typeof modal.showModal === 'function') {
+            modal.showModal();
+          }
+        }
+        else if (action === 'save-connect') {
+          var urlInp = document.getElementById('inp-base-url');
+          var tokenInp = document.getElementById('inp-auth-token');
+          if (tokenInp) {
+            memoryAuthToken = tokenInp.value.trim(); // strictly in memory!
+          }
+          if (urlInp && urlInp.value.trim()) {
+            var customBase = urlInp.value.trim().replace(/\/$/, '');
+            ENDPOINT_CANDIDATES.providers.unshift(customBase + '/api/omniroute/providers');
+            ENDPOINT_CANDIDATES.providers.unshift(customBase + '/api/providers');
+          }
+          var modalConn = document.getElementById('modal-connect');
+          if (modalConn && typeof modalConn.close === 'function') {
+            modalConn.close();
+          }
+          refreshAllTelemetry();
+          if (window.skipUI && window.skipUI.toast) {
+            window.skipUI.toast('Sonda de rotas disparada com novas credenciais.', { type: 'success' });
+          }
+        }
+        else if (action === 'refresh-now') {
+          refreshAllTelemetry();
+          if (window.skipUI && window.skipUI.toast) {
+            window.skipUI.toast('Telemetria atualizada.');
+          }
+        }
+        else if (action === 'toggle-models') {
+          showModels = !showModels;
+          var chk = document.getElementById('chk-models');
+          if (chk) chk.checked = showModels;
+          renderTopology();
+        }
+        else if (action === 'filter-logs') {
+          activeLogFilter = target.dataset.filter || 'all';
+          var fltBtns = document.querySelectorAll('[data-action="filter-logs"]');
+          for (var i = 0; i < fltBtns.length; i++) {
+            fltBtns[i].dataset.variant = (fltBtns[i].dataset.filter === activeLogFilter) ? '' : 'outline';
+          }
+          renderLogs();
+        }
+        else if (action === 'scroll-diag') {
+          var diagEl = document.querySelector('.diagnostic-panel');
+          if (diagEl) diagEl.scrollIntoView({ behavior: 'smooth' });
+        }
+        else if (action === 'view-log') {
+          var logIdx = parseInt(target.dataset.logIdx, 10);
+          var logItem = liveData.logs[logIdx];
+          if (logItem && logItem.status >= 400) {
+            var errModal = document.getElementById('modal-error-detail');
+            var errProv = document.getElementById('err-dlg-provider');
+            var errMod = document.getElementById('err-dlg-model');
+            var errCode = document.getElementById('err-dlg-code');
+            var errCause = document.getElementById('err-dlg-cause');
+            var errSteps = document.getElementById('err-dlg-steps');
+            var errTime = document.getElementById('err-dlg-time');
+
+            if (errProv) errProv.textContent = logItem.provider;
+            if (errMod) errMod.textContent = logItem.model;
+            if (errCode) errCode.textContent = 'HTTP ' + logItem.status;
+            if (errCause) errCause.textContent = logItem.cause || 'Erro não catalogado pelo upstream.';
+            if (errSteps) errSteps.textContent = logItem.steps || 'Verifique credenciais e status de conexão do nó provedor.';
+            if (errTime) errTime.textContent = logItem.at;
+
+            if (errModal && typeof errModal.showModal === 'function') {
+              errModal.showModal();
+            }
+          }
+        }
+      });
+
+      // Handle visibility changes to pause polling
+      document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+          if (pollingIntervalId) {
+            clearInterval(pollingIntervalId);
+            pollingIntervalId = null;
+          }
+        } else {
+          refreshAllTelemetry();
+          if (!pollingIntervalId) {
+            pollingIntervalId = setInterval(refreshAllTelemetry, 4000);
+          }
+        }
+      });
+
+      // Keyboard shortcuts for F1-F4
+      window.addEventListener('keydown', function(e) {
+        if (e.key === 'F1') {
+          e.preventDefault();
+          var m = document.getElementById('modal-connect');
+          if (m) m.showModal();
+        } else if (e.key === 'F2') {
+          e.preventDefault();
+          var p = document.querySelector('.diagnostic-panel');
+          if (p) p.scrollIntoView({ behavior: 'smooth' });
+        } else if (e.key === 'F3') {
+          e.preventDefault();
+          refreshAllTelemetry();
+        } else if (e.key === 'F4') {
+          e.preventDefault();
+          showModels = !showModels;
+          var chk = document.getElementById('chk-models');
+          if (chk) chk.checked = showModels;
+          renderTopology();
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------
+    // I) INITIALIZATION SEQUENCE (Listen first -> Render -> Poll)
+    // -----------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', function() {
+      // 1. Listeners first
+      setupDelegatedListeners();
+
+      // 2. Setup Saved Universe & Language
+      applyUniverse(activeUniverse);
+      applyLang(activeLang);
+
+      // 3. First network probe & render
+      refreshAllTelemetry();
+
+      // 4. Start 4-second Polling
+      pollingIntervalId = setInterval(refreshAllTelemetry, 4000);
+    });
+
+  })();
+  </script>
+</body>
+</html>

@@ -1,592 +1,1892 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Easy-O-Route & OmniRoute Dashboard</title>
+    <title>Easy-O-Route & OmniRoute — Neural Topology Dashboard</title>
+    <meta name="description" content="Visualização em tempo real da topologia neural do Easy-O-Route conectado ao OmniRoute AI Gateway">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
-            --primary: #3b82f6;
-            --primary-hover: #2563eb;
-            --surface: #f8fafc;
-            --surface-hover: #f1f5f9;
-            --text: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --code-bg: #1e293b;
-            --code-text: #f8fafc;
-            --brain-bg: #f1f5f9;
-            --brain-border: #e2e8f0;
-            --neuron-inactive: #9ca3af;
-            --neuron-active: #3b82f6;
-            --neuron-pulse: rgba(59, 130, 246, 0.5);
-            --connection-inactive: #e2e8f0;
-            --connection-active: #3b82f6;
+            /* Design Tokens — Dark Luxury Direction */
+            --color-bg: #0a0d12;
+            --color-bg-elevated: #11151c;
+            --color-bg-highlight: #1a1f2b;
+            --color-surface: #161b26;
+            --color-surface-hover: #1d2331;
+            --color-border: #252d3f;
+            --color-border-strong: #303a52;
+
+            --color-text: #f0f2f5;
+            --color-text-muted: #7a8496;
+            --color-text-dim: #4a5468;
+
+            --color-accent: #00d4aa;
+            --color-accent-dim: rgba(0, 212, 170, 0.15);
+            --color-accent-glow: rgba(0, 212, 170, 0.4);
+            --color-accent-strong: #00e8bb;
+
+            --color-warn: #fbbf24;
+            --color-warn-dim: rgba(251, 191, 36, 0.15);
+            --color-danger: #f87171;
+            --color-danger-dim: rgba(248, 113, 113, 0.15);
+
+            --color-neural-1: #00d4aa;
+            --color-neural-2: #6366f1;
+            --color-neural-3: #f472b6;
+            --color-neural-4: #fb923c;
+            --color-neural-5: #22d3ee;
+
+            --font-display: 'Space Grotesk', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+            --font-ui: 'Space Grotesk', system-ui, sans-serif;
+
+            --text-xs: 0.6875rem;
+            --text-sm: 0.8125rem;
+            --text-base: 0.9375rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.5rem;
+            --text-2xl: 2.25rem;
+            --text-3xl: 3.5rem;
+            --text-4xl: 5rem;
+
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.25rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --space-10: 2.5rem;
+            --space-12: 3rem;
+            --space-16: 4rem;
+            --space-20: 5rem;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
+            --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 40px rgba(0, 212, 170, 0.12);
+            --shadow-glow-strong: 0 0 60px rgba(0, 212, 170, 0.2);
+
+            --duration-fast: 120ms;
+            --duration-normal: 240ms;
+            --duration-slow: 400ms;
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+            --z-bg: 0;
+            --z-content: 10;
+            --z-overlay: 20;
+            --z-modal: 30;
+            --z-toast: 40;
         }
 
-        @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) {
-                --primary: #60a5fa;
-                --primary-hover: #3b82f6;
-                --surface: #334155;
-                --surface-hover: #475569;
-                --text: #f8fafc;
-                --text-muted: #94a3b8;
-                --border: #475569;
-                --code-bg: #1e293b;
-                --code-text: #f8fafc;
-                --brain-bg: #1e293b;
-                --brain-border: #334155;
-                --neuron-inactive: #64748b;
-                --neuron-active: #60a5fa;
-                --neuron-pulse: rgba(96, 165, 250, 0.5);
-                --connection-inactive: #475569;
-                --connection-active: #60a5fa;
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme="dark"]) {
+                --color-bg: #f5f7fa;
+                --color-bg-elevated: #ffffff;
+                --color-bg-highlight: #eef1f6;
+                --color-surface: #ffffff;
+                --color-surface-hover: #f5f7fa;
+                --color-border: #d8dce6;
+                --color-border-strong: #c0c8d8;
+                --color-text: #141820;
+                --color-text-muted: #5a6478;
+                --color-text-dim: #8a94a8;
+                --color-accent: #00a885;
+                --color-accent-dim: rgba(0, 168, 133, 0.12);
+                --color-accent-glow: rgba(0, 168, 133, 0.35);
+                --color-accent-strong: #00c096;
+                --shadow-sm: 0 1px 2px rgba(20, 24, 32, 0.06);
+                --shadow-md: 0 4px 12px rgba(20, 24, 32, 0.08);
+                --shadow-lg: 0 12px 32px rgba(20, 24, 32, 0.1);
+                --shadow-xl: 0 24px 48px rgba(20, 24, 32, 0.12);
+                --shadow-glow: 0 0 40px rgba(0, 168, 133, 0.1);
+                --shadow-glow-strong: 0 0 60px rgba(0, 168, 133, 0.18);
             }
         }
 
-        :root[data-theme="dark"] {
-            --primary: #60a5fa;
-            --primary-hover: #3b82f6;
-            --surface: #334155;
-            --surface-hover: #475569;
-            --text: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #475569;
-            --code-bg: #1e293b;
-            --code-text: #f8fafc;
-            --brain-bg: #1e293b;
-            --brain-border: #334155;
-            --neuron-inactive: #64748b;
-            --neuron-active: #60a5fa;
-            --neuron-pulse: rgba(96, 165, 250, 0.5);
-            --connection-active: #60a5fa;
-            --connection-inactive: #475569;
+        :root[data-theme="light"] {
+            --color-bg: #f5f7fa;
+            --color-bg-elevated: #ffffff;
+            --color-bg-highlight: #eef1f6;
+            --color-surface: #ffffff;
+            --color-surface-hover: #f5f7fa;
+            --color-border: #d8dce6;
+            --color-border-strong: #c0c8d8;
+            --color-text: #141820;
+            --color-text-muted: #5a6478;
+            --color-text-dim: #8a94a8;
+            --color-accent: #00a885;
+            --color-accent-dim: rgba(0, 168, 133, 0.12);
+            --color-accent-glow: rgba(0, 168, 133, 0.35);
+            --color-accent-strong: #00c096;
+            --shadow-sm: 0 1px 2px rgba(20, 24, 32, 0.06);
+            --shadow-md: 0 4px 12px rgba(20, 24, 32, 0.08);
+            --shadow-lg: 0 12px 32px rgba(20, 24, 32, 0.1);
+            --shadow-xl: 0 24px 48px rgba(20, 24, 32, 0.12);
+            --shadow-glow: 0 0 40px rgba(0, 168, 133, 0.1);
+            --shadow-glow-strong: 0 0 60px rgba(0, 168, 133, 0.18);
         }
 
-        .brain-container {
-            display: flex;
-            flex-direction: column;
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-ui);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color var(--duration-normal) ease, color var(--duration-normal) ease;
+        }
+
+        /* Focus Visible */
+        :focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+
+        /* Selection */
+        ::selection {
+            background-color: var(--color-accent-dim);
+            color: var(--color-text);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--color-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: var(--radius-full); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--color-border-strong); }
+
+        /* Layout Primitives */
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--space-6);
+        }
+
+        .section {
+            padding: var(--space-12) 0;
+        }
+
+        .section--tight { padding: var(--space-8) 0; }
+        .section--loose { padding: var(--space-16) 0; }
+
+        /* Typography */
+        .display-1 { font-family: var(--font-display); font-size: var(--text-4xl); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
+        .display-2 { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+        .display-3 { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; }
+        .headline { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; line-height: 1.3; }
+        .title-lg { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; line-height: 1.4; }
+        .title { font-family: var(--font-display); font-size: var(--text-base); font-weight: 600; line-height: 1.4; }
+        .title-sm { font-family: var(--font-display); font-size: var(--text-sm); font-weight: 600; line-height: 1.4; }
+        .body-lg { font-size: var(--text-lg); line-height: 1.6; }
+        .body { font-size: var(--text-base); line-height: 1.6; }
+        .body-sm { font-size: var(--text-sm); line-height: 1.5; }
+        .caption { font-size: var(--text-xs); line-height: 1.4; text-transform: uppercase; letter-spacing: 0.08em; }
+        .mono { font-family: var(--font-mono); }
+        .mono-sm { font-family: var(--font-mono); font-size: var(--text-sm); }
+        .mono-xs { font-family: var(--font-mono); font-size: var(--text-xs); }
+
+        .text-muted { color: var(--color-text-muted); }
+        .text-dim { color: var(--color-text-dim); }
+        .text-accent { color: var(--color-accent); }
+        .text-warn { color: var(--color-warn); }
+        .text-danger { color: var(--color-danger); }
+
+        /* Surfaces */
+        .surface {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease, box-shadow var(--duration-normal) ease;
+        }
+
+        .surface--elevated {
+            background-color: var(--color-bg-elevated);
+            border-color: var(--color-border-strong);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .surface:hover {
+            background-color: var(--color-surface-hover);
+            border-color: var(--color-border-strong);
+        }
+
+        .surface--interactive {
+            cursor: pointer;
+        }
+
+        .surface--interactive:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .surface--interactive:active {
+            transform: scale(0.98);
+            transition-duration: 50ms;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 400px;
+            gap: var(--space-2);
+            font-family: var(--font-ui);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            line-height: 1;
+            padding: var(--space-3) var(--space-5);
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-out-expo);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .btn--primary {
+            background-color: var(--color-accent);
+            color: var(--color-bg);
+            border-color: var(--color-accent);
+            box-shadow: 0 2px 8px var(--color-accent-glow);
+        }
+
+        .btn--primary:hover:not(:disabled) {
+            background-color: var(--color-accent-strong);
+            border-color: var(--color-accent-strong);
+            box-shadow: 0 4px 16px var(--color-accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn--primary:active:not(:disabled) {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 1px 4px var(--color-accent-glow);
+        }
+
+        .btn--secondary {
+            background-color: transparent;
+            color: var(--color-text);
+            border-color: var(--color-border);
+        }
+
+        .btn--secondary:hover:not(:disabled) {
+            background-color: var(--color-bg-highlight);
+            border-color: var(--color-border-strong);
+        }
+
+        .btn--ghost {
+            background-color: transparent;
+            color: var(--color-text-muted);
+            border-color: transparent;
+            padding: var(--space-2) var(--space-3);
+        }
+
+        .btn--ghost:hover:not(:disabled) {
+            background-color: var(--color-bg-highlight);
+            color: var(--color-text);
+        }
+
+        .btn--sm { padding: var(--space-2) var(--space-4); font-size: var(--text-xs); }
+        .btn--lg { padding: var(--space-4) var(--space-8); font-size: var(--text-base); }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: var(--space-1);
+            background-color: var(--color-bg-highlight);
+            padding: var(--space-1);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--color-border);
+        }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-4);
+            font-family: var(--font-ui);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--color-text-muted);
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-out-expo);
+        }
+
+        .tab:hover { color: var(--color-text); background-color: var(--color-surface); }
+        .tab--active { color: var(--color-bg); background-color: var(--color-accent); }
+        .tab--active:hover { background-color: var(--color-accent-strong); }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            font-family: var(--font-ui);
+            font-size: var(--text-xs);
+            font-weight: 600;
+            line-height: 1;
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius-full);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .badge--primary { background-color: var(--color-accent-dim); color: var(--color-accent); }
+        .badge--warn { background-color: var(--color-warn-dim); color: var(--color-warn); }
+        .badge--danger { background-color: var(--color-danger-dim); color: var(--color-danger); }
+        .badge--neutral { background-color: var(--color-bg-highlight); color: var(--color-text-muted); }
+
+        /* Status Dot */
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-full);
+            flex-shrink: 0;
+        }
+
+        .status-dot--online { background-color: var(--color-accent); box-shadow: 0 0 8px var(--color-accent-glow); }
+        .status-dot--degraded { background-color: var(--color-warn); box-shadow: 0 0 8px rgba(251, 191, 36, 0.4); }
+        .status-dot--offline { background-color: var(--color-text-dim); }
+
+        /* Grid */
+        .grid { display: grid; gap: var(--space-5); }
+        .grid--2 { grid-template-columns: repeat(2, 1fr); }
+        .grid--3 { grid-template-columns: repeat(3, 1fr); }
+        .grid--4 { grid-template-columns: repeat(4, 1fr); }
+        .grid--auto { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+        @media (max-width: 1024px) {
+            .grid--3, .grid--4 { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .grid--2, .grid--3, .grid--4 { grid-template-columns: 1fr; }
+        }
+
+        /* Neural Canvas */
+        .neural-canvas {
             position: relative;
             width: 100%;
-            max-width: 800px;
-            margin: 0 auto;
+            aspect-ratio: 16 / 10;
+            min-height: 480px;
+            max-height: 700px;
+            border-radius: var(--radius-xl);
+            background: radial-gradient(ellipse 80% 60% at 50% 40%, var(--color-bg-highlight) 0%, transparent 70%), var(--color-surface);
+            border: 1px solid var(--color-border);
+            overflow: hidden;
         }
 
-        .brain {
+        .neural-canvas canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+            padding: var(--space-5);
+        }
+
+        .stat-value { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700; line-height: 1.1; }
+        .stat-label { font-size: var(--text-sm); color: var(--color-text-muted); }
+        .stat-delta { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-xs); font-weight: 500; }
+        .stat-delta--positive { color: var(--color-accent); }
+        .stat-delta--negative { color: var(--color-danger); }
+
+        /* Tables */
+        .data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+        .data-table th { text-align: left; padding: var(--space-3) var(--space-4); font-weight: 600; color: var(--color-text-muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--color-border); }
+        .data-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); transition: background-color var(--duration-fast); }
+        .data-table tbody tr:hover td { background-color: var(--color-bg-highlight); }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+
+        /* Code Blocks */
+        .code-block {
+            background-color: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            line-height: 1.7;
+            color: var(--color-text);
+        }
+
+        .code-block .comment { color: var(--color-text-dim); }
+        .code-block .keyword { color: var(--color-neural-3); }
+        .code-block .string { color: var(--color-neural-4); }
+        .code-block .variable { color: var(--color-neural-5); }
+
+        /* Legend */
+        .legend { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); }
+        .legend-item { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+        .legend-swatch { width: 12px; height: 12px; border-radius: var(--radius-full); flex-shrink: 0; }
+
+        /* Animations */
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .animate-fade-in-up { animation: fade-in-up var(--duration-slow) var(--ease-out-expo) forwards; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .animate-pulse-ring::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--color-accent); animation: pulse-ring 2s ease-out infinite; }
+
+        /* Stagger delays */
+        .stagger-1 { animation-delay: 80ms; }
+        .stagger-2 { animation-delay: 160ms; }
+        .stagger-3 { animation-delay: 240ms; }
+        .stagger-4 { animation-delay: 320ms; }
+        .stagger-5 { animation-delay: 400ms; }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: var(--z-overlay);
+            background: linear-gradient(180deg, var(--color-bg) 0%, transparent 100%);
+            padding: var(--space-4) 0;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .site-header .container { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+
+        .brand { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; color: inherit; }
+        .brand-mark { width: 40px; height: 40px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-neural-2) 100%); display: flex; align-items: center; justify-content: center; color: var(--color-bg); font-weight: 700; font-size: var(--text-lg); box-shadow: var(--shadow-glow); }
+        .brand-text { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); letter-spacing: -0.02em; }
+        .brand-badge { font-size: var(--text-xs); }
+
+        /* Hero Section */
+        .hero {
             position: relative;
-            width: 300px;
+            padding: var(--space-16) 0 var(--space-12);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 60%;
+            height: 200%;
+            background: radial-gradient(ellipse, var(--color-accent-dim) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: var(--z-bg);
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
             height: 200px;
-            background-color: var(--brain-bg);
-            border-radius: 50%;
-            border: 2px solid var(--brain-border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(180deg, transparent 0%, var(--color-bg) 100%);
+            pointer-events: none;
+            z-index: var(--z-bg);
         }
 
-        .brain-core {
-            position: absolute;
-            width: 60px;
-            height: 60px;
-            background-color: var(--primary);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        .hero-content { position: relative; z-index: var(--z-content); max-width: 720px; }
+        .hero-title { margin: 0 0 var(--space-4); }
+        .hero-subtitle { margin: 0 0 var(--space-8); font-size: var(--text-lg); color: var(--color-text-muted); max-width: 560px; }
+        .hero-metrics { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-4); }
+        .hero-metric { display: flex; flex-direction: column; gap: var(--space-1); }
+        .hero-metric-value { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; }
+        .hero-metric-label { font-size: var(--text-xs); color: var(--color-text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+
+        /* Neural Topology Section */
+        .topology-section { position: relative; }
+        .topology-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-6); margin-bottom: var(--space-8); flex-wrap: wrap; }
+        .topology-title-group { display: flex; flex-direction: column; gap: var(--space-2); }
+        .topology-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+
+        /* Provider Cards */
+        .provider-card { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4); gap: var(--space-4); }
+        .provider-avatar { width: 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--text-sm); color: var(--color-bg); flex-shrink: 0; }
+        .provider-info { flex: 1; min-width: 0; }
+        .provider-name { font-weight: 600; font-size: var(--text-base); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .provider-meta { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-1); font-size: var(--text-xs); color: var(--color-text-muted); }
+        .provider-stats { display: flex; align-items: center; gap: var(--space-4); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-dim); }
+
+        /* Combo Grid */
+        .combo-grid { display: grid; grid-template-columns: 1fr 320px; gap: var(--space-6); }
+
+        @media (max-width: 1024px) {
+            .combo-grid { grid-template-columns: 1fr; }
         }
 
-        .neuron {
-            position: absolute;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background-color: var(--neuron-inactive);
-            transition: all 0.3s ease;
-        }
+        /* Savings Section */
+        .savings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-5); }
 
-        .neuron.active {
-            background-color: var(--neuron-active);
-            box-shadow: 0 0 10px var(--neuron-pulse);
-        }
+        /* Tools Section */
+        .tool-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+        .tool-config-item { display: flex; flex-direction: column; gap: var(--space-1); }
+        .tool-config-label { font-size: var(--text-xs); color: var(--color-text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+        .tool-config-value { font-family: var(--font-mono); font-size: var(--text-sm); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); word-break: break-all; }
 
-        .connection {
-            position: absolute;
-            height: 2px;
-            background-color: var(--connection-inactive);
-            border-radius: 1px;
-            transition: all 0.3s ease;
-        }
+        /* Footer */
+        .site-footer { padding: var(--space-10) 0; border-top: 1px solid var(--color-border); color: var(--color-text-dim); font-size: var(--text-sm); }
+        .site-footer .container { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 
-        .connection.active {
-            background-color: var(--connection-active);
-        }
+        /* Loading State */
+        .skeleton { background: linear-gradient(90deg, var(--color-bg-highlight) 25%, var(--color-surface) 50%, var(--color-bg-highlight) 75%); background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; border-radius: var(--radius-sm); }
 
-        .provider-label {
-            position: absolute;
-            font-size: 12px;
-            text-align: center;
-            color: var(--text);
-            background-color: rgba(255, 255, 255, 0.8);
-            padding: 4px 8px;
-            border-radius: 4px;
-            border: 1px solid var(--border);
-        }
-
-        .topology-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .legend-color {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-        }
-
-        .active-neuron {
-            background-color: var(--neuron-active);
-        }
-
-        .inactive-neuron {
-            background-color: var(--neuron-inactive);
-        }
-
-        .card {
-            background-color: var(--surface);
-            border-radius: 8px;
-            padding: 20px;
-            border: 1px solid var(--border);
-        }
-
-        .badge-info {
-            background-color: rgba(59, 130, 246, 0.1);
-            color: #3b82f6;
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .neural-canvas canvas { display: none; }
+            .neural-canvas::after { content: 'Animação desativada (prefers-reduced-motion)'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); font-size: var(--text-sm); }
         }
     </style>
 </head>
-<body class="min-h-screen" data-theme="light">
-    <div class="max-w-6xl mx-auto space-y-8">
-        <!-- Header -->
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 card p-6">
-            <div>
-                <div class="flex items-center gap-3">
-                    <span class="text-3xl">🚀</span>
-                    <h1 class="text-2xl font-bold tracking-tight">Easy-O-Route & OmniRoute</h1>
-                    <span class="px-2.5 py-1 text-xs font-semibold rounded-full badge-info">v1.0.1</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-4">
-                <button onclick="toggleTheme()" class="px-4 py-2 text-sm font-medium rounded-lg card hover:bg-[var(--surface-hover)] transition cursor-pointer">
-                    <span id="theme-toggle">🌓 Dark Mode</span>
+<body data-theme="dark">
+    <header class="site-header" role="banner">
+        <div class="container">
+            <a href="#" class="brand" aria-label="Easy-O-Route Home">
+                <span class="brand-mark" aria-hidden="true">EOR</span>
+                <span class="brand-text">Easy-O-Route</span>
+                <span class="badge badge--primary brand-badge">v1.0.1</span>
+            </a>
+            <div style="display: flex; align-items: center; gap: var(--space-3);">
+                <span class="caption text-dim" id="connection-status">Conectando ao OmniRoute...</span>
+                <button class="btn btn--ghost btn--sm" onclick="toggleTheme()" aria-label="Alternar tema">
+                    <span id="theme-toggle" aria-hidden="true">☀️</span>
+                    <span class="hidden sm:inline">Tema</span>
                 </button>
             </div>
-        </header>
-
-        <!-- Tabs -->
-        <div class="flex gap-2 mb-6">
-            <button id="btn-overview" onclick="switchTab('overview')" class="px-4 py-2 text-sm font-semibold rounded-lg bg-[var(--primary)] text-white transition cursor-pointer">Overview</button>
-            <button id="btn-providers" onclick="switchTab('providers')" class="px-4 py-2 text-sm font-medium rounded-lg card hover:bg-[var(--surface-hover)] transition cursor-pointer">Providers</button>
-            <button id="btn-combo" onclick="switchTab('combo')" class="px-4 py-2 text-sm font-medium rounded-lg card hover:bg-[var(--surface-hover)] transition cursor-pointer">Combo</button>
-            <button id="btn-tools" onclick="switchTab('tools')" class="px-4 py-2 text-sm font-medium rounded-lg card hover:bg-[var(--surface-hover)] transition cursor-pointer">Tools</button>
-            <button id="btn-savings" onclick="switchTab('savings')" class="px-4 py-2 text-sm font-medium rounded-lg card hover:bg-[var(--surface-hover)] transition cursor-pointer">Savings</button>
-            <button id="btn-topology" onclick="switchTab('topology')" class="px-4 py-2 text-sm font-medium rounded-lg card hover:bg-[var(--surface-hover)] transition cursor-pointer">Topology</button>
         </div>
+    </header>
 
-        <!-- Tab 1: Overview -->
-        <section id="tab-overview" class="space-y-6">
-            <div class="card p-6 space-y-4">
-                <h3 class="text-lg font-bold">📊 Overview</h3>
-                <p class="text-sm text-[var(--text-muted)]">Easy-O-Route is a CLI coordinator for OmniRoute, the AI router that manages priority combo reservation queues for cost savings and high reliability.</p>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="card p-4">
-                        <h4 class="text-sm font-bold">Total Providers</h4>
-                        <p class="text-2xl font-bold">5</p>
-                        <p class="text-xs text-[var(--text-muted)]">Connected AI providers</p>
-                    </div>
-                    <div class="card p-4">
-                        <h4 class="text-sm font-bold">Active Combo</h4>
-                        <p class="text-2xl font-bold">economico</p>
-                        <p class="text-xs text-[var(--text-muted)]">Priority reservation queue</p>
-                    </div>
-                    <div class="card p-4">
-                        <h4 class="text-sm font-bold">Savings</h4>
-                        <p class="text-2xl font-bold">89%</p>
-                        <p class="text-xs text-[var(--text-muted)]">Compared to direct provider costs</p>
-                    </div>
-                </div>
-
-                <div class="card p-4">
-                    <h4 class="text-sm font-bold">System Status</h4>
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-green-500"></span>
-                        <span class="text-sm">OmniRoute running</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-green-500"></span>
-                        <span class="text-sm">Easy-O-Route connected</span>
+    <main id="main-content" role="main">
+        <!-- Hero Section -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 id="hero-title" class="display-1 hero-title animate-fade-in-up">
+                        Topologia Neural
+                        <br>
+                        <span style="color: var(--color-accent);">OmniRoute</span>
+                    </h1>
+                    <p class="hero-subtitle animate-fade-in-up stagger-1">
+                        Visualização em tempo real do Easy-O-Route como cérebro central orquestrando 5 provedores de IA
+                        através de filas de reserva prioritárias. Combo <code class="mono-xs" style="background: var(--color-accent-dim); color: var(--color-accent); padding: 2px 6px; border-radius: var(--radius-sm);">economico</code> ativo.
+                    </p>
+                    <div class="hero-metrics animate-fade-in-up stagger-2" role="region" aria-label="Métricas principais">
+                        <div class="hero-metric">
+                            <span class="hero-metric-value" id="metric-providers">5</span>
+                            <span class="hero-metric-label">Provedores Conectados</span>
+                        </div>
+                        <div class="hero-metric">
+                            <span class="hero-metric-value" id="metric-uptime">99.9%</span>
+                            <span class="hero-metric-label">Uptime OmniRoute</span>
+                        </div>
+                        <div class="hero-metric">
+                            <span class="hero-metric-value" id="metric-savings">89%</span>
+                            <span class="hero-metric-label">Economia de Custos</span>
+                        </div>
+                        <div class="hero-metric">
+                            <span class="hero-metric-value" id="metric-latency">< 2s</span>
+                            <span class="hero-metric-label">Latência Média (P50)</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Tab 2: Providers -->
-        <section id="tab-providers" class="space-y-6 hidden">
-            <div class="card p-6 space-y-4">
-                <h3 class="text-lg font-bold">🔧 Providers</h3>
-                <p class="text-sm text-[var(--text-muted)]">Configured AI providers and their status.</p>
+        <!-- Neural Topology - Hero Visualization -->
+        <section class="section topology-section" aria-labelledby="topology-title">
+            <div class="container">
+                <div class="topology-header">
+                    <div class="topology-title-group">
+                        <h2 id="topology-title" class="display-2">Cérebro Neural — Fluxo de Requisições em Tempo Real</h2>
+                        <p class="text-muted body-lg">Cada neurônio representa um provedor. Conexões ativas pulsam quando requisições fluem. O núcleo <strong class="text-accent">EOR</strong> roteia inteligentemente baseando-se em prioridade, latência e taxa de sucesso.</p>
+                    </div>
+                    <div class="topology-actions">
+                        <button class="btn btn--primary" id="btn-simulate" onclick="triggerSimulation()" aria-label="Simular requisição">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            <span>Simular Requisição</span>
+                        </button>
+                        <button class="btn btn--secondary" id="btn-toggle-auto" onclick="toggleAutoSimulation()" aria-label="Alternar simulação automática" aria-pressed="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+                            <span id="auto-sim-label">Pausar Auto</span>
+                        </button>
+                        <button class="btn btn--ghost" onclick="switchTab('providers')" aria-label="Ver detalhes dos provedores">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path></svg>
+                            <span class="hidden sm:inline">Detalhes</span>
+                        </button>
+                    </div>
+                </div>
 
-                <table class="w-full border-collapse">
+                <!-- Neural Canvas Container -->
+                <div class="neural-canvas surface surface--elevated" id="neural-canvas" role="img" aria-label="Visualização da topologia neural mostrando o núcleo EOR conectado a 5 provedores: Mistral, NVIDIA, Google, Groq e DeepSeek">
+                    <canvas id="neural-canvas-el" aria-hidden="true"></canvas>
+                    <div class="neural-legend" id="neural-legend" role="legend" aria-label="Legenda dos provedores e status"></div>
+                </div>
+
+                <!-- Provider Status Strip -->
+                <div class="grid grid--auto" id="provider-strip" style="margin-top: var(--space-6);" role="list" aria-label="Status rápido dos provedores"></div>
+            </div>
+        </section>
+
+        <!-- Providers Detail Tab Section -->
+        <section class="section" id="section-providers" aria-labelledby="providers-title" hidden>
+            <div class="container">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); flex-wrap: wrap;">
+                    <div>
+                        <h2 id="providers-title" class="display-3">Provedores Configurados</h2>
+                        <p class="text-muted">Ordem de prioridade no combo <code class="mono-xs" style="background: var(--color-accent-dim); color: var(--color-accent); padding: 2px 6px; border-radius: var(--radius-sm);">economico</code> — gratuitos primeiro, pagos como fallback.</p>
+                    </div>
+                    <button class="btn btn--ghost" onclick="switchTab('topology')" style="margin-left: auto;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a5 5 0 0 1-10 0"></path><path d="M12 2v20"></path><path d="M2 12h20"></path></svg>
+                        <span>Voltar à Topologia</span>
+                    </button>
+                </div>
+
+                <table class="data-table surface" role="table">
                     <thead>
-                        <tr class="border-b">
-                            <th class="py-3 px-4 text-left text-sm font-semibold">Provider</th>
-                            <th class="py-3 px-4 text-left text-sm font-semibold">Role</th>
-                            <th class="py-3 px-4 text-left text-sm font-semibold">Success Rate</th>
-                            <th class="py-3 px-4 text-left text-sm font-semibold">Latency</th>
-                            <th class="py-3 px-4 text-left text-sm font-semibold">Status</th>
+                        <tr>
+                            <th scope="col">Provedor</th>
+                            <th scope="col">Papel</th>
+                            <th scope="col">Taxa de Sucesso</th>
+                            <th scope="col">Latência (P50)</th>
+                            <th scope="col">Custo / 1M tokens</th>
+                            <th scope="col">Status</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td class="py-3 px-4 font-semibold">Mistral</td>
-                            <td class="py-3 px-4"><span class="px-2 py-1 text-xs rounded-full badge-info">Primary</span></td>
-                            <td class="py-3 px-4">95%</td>
-                            <td class="py-3 px-4">~6.6s</td>
-                            <td class="py-3 px-4 text-green-500 font-medium">Online</td>
-                        </tr>
-                        <tr>
-                            <td class="py-3 px-4 font-semibold">NVIDIA</td>
-                            <td class="py-3 px-4"><span class="px-2 py-1 text-xs rounded-full badge-info">Secondary</span></td>
-                            <td class="py-3 px-4">81%</td>
-                            <td class="py-3 px-4">~16.5s</td>
-                            <td class="py-3 px-4 text-green-500 font-medium">Online</td>
-                        </tr>
-                        <tr>
-                            <td class="py-3 px-4 font-semibold">Google Gemini</td>
-                            <td class="py-3 px-4"><span class="px-2 py-1 text-xs rounded-full badge-info">Tertiary</span></td>
-                            <td class="py-3 px-4">90%</td>
-                            <td class="py-3 px-4">~3.8s</td>
-                            <td class="py-3 px-4 text-green-500 font-medium">Online</td>
-                        </tr>
-                        <tr>
-                            <td class="py-3 px-4 font-semibold">Groq</td>
-                            <td class="py-3 px-4"><span class="px-2 py-1 text-xs rounded-full badge-info">Fallback</span></td>
-                            <td class="py-3 px-4">10%</td>
-                            <td class="py-3 px-4">~0.8s</td>
-                            <td class="py-3 px-4 text-amber-500 font-medium">Online (Limited)</td>
-                        </tr>
-                        <tr>
-                            <td class="py-3 px-4 font-semibold">DeepSeek</td>
-                            <td class="py-3 px-4"><span class="px-2 py-1 text-xs rounded-full badge-info">Fallback</span></td>
-                            <td class="py-3 px-4">99%</td>
-                            <td class="py-3 px-4">~2.1s</td>
-                            <td class="py-3 px-4 text-amber-500 font-medium">Paid (Low Cost)</td>
-                        </tr>
+                    <tbody id="providers-table-body">
+                        <!-- Populated by JS -->
                     </tbody>
                 </table>
             </div>
         </section>
 
-        <!-- Tab 3: Combo -->
-        <section id="tab-combo" class="space-y-6 hidden">
-            <div class="card p-6 space-y-4">
-                <div class="flex justify-between items-center">
+        <!-- Combo Configuration Section -->
+        <section class="section" id="section-combo" aria-labelledby="combo-title" hidden>
+            <div class="container">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); flex-wrap: wrap;">
                     <div>
-                        <h3 class="text-lg font-bold">🧠 Provider Topology</h3>
-                        <p class="text-sm text-[var(--text-muted)]">Real-time visualization of Easy-O-Route as a central brain and AI providers as connected neurons.</p>
+                        <h2 id="combo-title" class="display-3">Configuração do Combo <span class="text-accent">economico</span></h2>
+                        <p class="text-muted">Fila de reserva prioritária — provedores gratuitos tentados primeiro, pagos apenas como fallback.</p>
                     </div>
-                    <button onclick="switchToTopology()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] transition cursor-pointer">Start Simulation</button>
+                    <button class="btn btn--ghost" onclick="switchTab('topology')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a5 5 0 0 1-10 0"></path><path d="M12 2v20"></path><path d="M2 12h20"></path></svg>
+                        <span>Voltar à Topologia</span>
+                    </button>
                 </div>
 
-                <!-- Topology Visualization -->
-                <div class="brain-container">
-                    <div class="brain">
-                        <div class="brain-core">EOR</div>
-                        <!-- Neurons will be added dynamically -->
+                <div class="combo-grid">
+                    <div class="surface surface--elevated" style="padding: var(--space-6);">
+                        <h3 class="title-lg" style="margin: 0 0 var(--space-5);">Ordem de Prioridade & Lógica de Roteamento</h3>
+                        <div class="grid grid--auto" id="priority-list" style="gap: var(--space-3);" role="list">
+                            <!-- Populated by JS -->
+                        </div>
                     </div>
-                </div>
 
-                <!-- Legend -->
-                <div class="topology-legend">
-                    <div class="legend-item">
-                        <div class="legend-color active-neuron"></div>
-                        <span class="text-xs">Provedor Ativo</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color inactive-neuron"></div>
-                        <span class="text-xs">Provedor Inativo</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background-color: var(--connection-active);"></div>
-                        <span class="text-xs">Conexão Ativa</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background-color: var(--connection-inactive);"></div>
-                        <span class="text-xs">Conexão Inativa</span>
+                    <div class="surface surface--elevated" style="padding: var(--space-6);">
+                        <h3 class="title-lg" style="margin: 0 0 var(--space-5);">YAML de Configuração</h3>
+                        <div class="code-block" id="combo-yaml" role="code" aria-label="Configuração YAML do combo economico"></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Tab 4: Tools -->
-        <section id="tab-tools" class="space-y-6 hidden">
-            <div class="card p-6 space-y-4">
-                <h3 class="text-lg font-bold">🛠️ Tool Integration (Claude Code & Others)</h3>
-                <p class="text-sm text-[var(--text-muted)]">Connect any developer tool supporting OpenAI or Anthropic endpoints using your OmniRoute key.</p>
+        <!-- Tools Integration Section -->
+        <section class="section" id="section-tools" aria-labelledby="tools-title" hidden>
+            <div class="container">
+                <h2 id="tools-title" class="display-3" style="margin-bottom: var(--space-2);">Integração de Ferramentas</h2>
+                <p class="text-muted" style="margin-bottom: var(--space-8);">Conecte qualquer ferramenta compatível com endpoints OpenAI ou Anthropic usando sua chave OmniRoute.</p>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm font-medium border-b border-[var(--border)] pb-4">
-                    <div>Base URL: <code class="text-xs px-2 py-1 rounded bg-[var(--surface-hover)]">http://localhost:20128/v1</code></div>
-                    <div>API Key: <code class="text-xs px-2 py-1 rounded bg-[var(--surface-hover)]">OR-xyz123...</code></div>
-                    <div>Model: <code class="text-xs px-2 py-1 rounded bg-[var(--surface-hover)]">combo/economico</code></div>
+                <div class="tool-config surface surface--elevated" style="padding: var(--space-6);" role="region" aria-label="Configuração de endpoints">
+                    <div class="tool-config-item">
+                        <span class="tool-config-label">Base URL (OpenAI)</span>
+                        <code class="tool-config-value mono-xs" id="cfg-base-openai">http://localhost:20128/v1</code>
+                    </div>
+                    <div class="tool-config-item">
+                        <span class="tool-config-label">Base URL (Anthropic)</span>
+                        <code class="tool-config-value mono-xs" id="cfg-base-anthropic">http://localhost:20128</code>
+                    </div>
+                    <div class="tool-config-item">
+                        <span class="tool-config-label">Modelo</span>
+                        <code class="tool-config-value mono-xs" id="cfg-model">combo/economico</code>
+                    </div>
+                    <div class="tool-config-item">
+                        <span class="tool-config-label">API Key</span>
+                        <code class="tool-config-value mono-xs" id="cfg-key">OR-**** (configure no .env)</code>
+                    </div>
                 </div>
 
-                <div class="space-y-2 pt-2">
-                    <h4 class="text-sm font-bold">Claude Code Shortcut Script (Windows PowerShell / .cmd)</h4>
-                    <pre class="p-4 rounded-lg text-xs overflow-x-auto bg-[var(--code-bg)] text-[var(--code-text)]">@echo off
-set OMNIROUTE_API_KEY=YOUR_OMNIROUTE_KEY
-set ANTHROPIC_BASE_URL=http://localhost:20128
-set ANTHROPIC_API_KEY=%OMNIROUTE_API_KEY%
-claude %*</pre>
+                <div class="grid grid--2" style="margin-top: var(--space-8); gap: var(--space-5);">
+                    <div class="surface surface--elevated" style="padding: var(--space-6);">
+                        <h3 class="title" style="margin: 0 0 var(--space-4); display: flex; align-items: center; gap: var(--space-2);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                            Windows PowerShell / CMD
+                        </h3>
+                        <div class="code-block mono-xs" style="margin-bottom: var(--space-4);"><span class="comment">@echo off</span><br><span class="keyword">set</span> <span class="variable">OMNIROUTE_API_KEY</span>=<span class="string">SUA_CHAVE_OMNIROUTE</span><br><span class="keyword">set</span> <span class="variable">ANTHROPIC_BASE_URL</span>=<span class="string">http://localhost:20128</span><br><span class="keyword">set</span> <span class="variable">ANTHROPIC_API_KEY</span>=<span class="variable">%OMNIROUTE_API_KEY%</span><br><span class="keyword">claude</span> <span class="variable">%*</span></div>
+                        <button class="btn btn--secondary btn--sm" onclick="copyToClipboard('windows-script')" aria-label="Copiar script Windows">Copiar</button>
+                    </div>
 
-                    <h4 class="text-sm font-bold">Linux/macOS Bash Script</h4>
-                    <pre class="p-4 rounded-lg text-xs overflow-x-auto bg-[var(--code-bg)] text-[var(--code-text)]">#!/bin/bash
-OMNIROUTE_API_KEY="YOUR_OMNIROUTE_KEY"
-ANTHROPIC_BASE_URL="http://localhost:20128"
-ANTHROPIC_API_KEY="$OMNIROUTE_API_KEY"
-claude "$@"</pre>
+                    <div class="surface surface--elevated" style="padding: var(--space-6);">
+                        <h3 class="title" style="margin: 0 0 var(--space-4); display: flex; align-items: center; gap: var(--space-2);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                            Linux / macOS Bash
+                        </h3>
+                        <div class="code-block mono-xs" style="margin-bottom: var(--space-4);"><span class="comment">#!/bin/bash</span><br><span class="variable">OMNIROUTE_API_KEY</span>=<span class="string">"SUA_CHAVE_OMNIROUTE"</span><br><span class="variable">ANTHROPIC_BASE_URL</span>=<span class="string">"http://localhost:20128"</span><br><span class="variable">ANTHROPIC_API_KEY</span>=<span class="string">"$OMNIROUTE_API_KEY"</span><br><span class="keyword">claude</span> <span class="variable">"$@"</span></div>
+                        <button class="btn btn--secondary btn--sm" onclick="copyToClipboard('bash-script')" aria-label="Copiar script Bash">Copiar</button>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- Tab 5: Savings -->
-        <section id="tab-savings" class="space-y-6 hidden">
-            <div class="card p-6 space-y-4">
-                <h3 class="text-lg font-bold">💰 Savings Analytics</h3>
-                <p class="text-sm text-[var(--text-muted)]">Track your cost savings with OmniRoute.</p>
+        <!-- Savings Analytics Section -->
+        <section class="section" id="section-savings" aria-labelledby="savings-title" hidden>
+            <div class="container">
+                <h2 id="savings-title" class="display-3" style="margin-bottom: var(--space-2);">Análise de Economia</h2>
+                <p class="text-muted" style="margin-bottom: var(--space-8);">Rastreamento de economia de custos comparando roteamento direto vs. OmniRoute.</p>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="card p-4">
-                        <h4 class="text-sm font-bold">Monthly Savings</h4>
-                        <p class="text-2xl font-bold">$12.09</p>
-                        <p class="text-xs text-[var(--text-muted)]">Compared to direct provider costs</p>
-                    </div>
-                    <div class="card p-4">
-                        <h4 class="text-sm font-bold">Tokens Processed</h4>
-                        <p class="text-2xl font-bold">300M</p>
-                        <p class="text-xs text-[var(--text-muted)]">This month</p>
-                    </div>
+                <div class="savings-grid" role="region" aria-label="Cartões de métricas de economia">
+                    <article class="stat-card surface surface--elevated">
+                        <span class="stat-label">Economia Mensal Atual</span>
+                        <span class="stat-value text-accent" id="savings-monthly">$12.09</span>
+                        <span class="stat-delta stat-delta--positive" id="savings-delta">+12% vs mês anterior</span>
+                    </article>
+                    <article class="stat-card surface surface--elevated">
+                        <span class="stat-label">Tokens Processados</span>
+                        <span class="stat-value" id="savings-tokens">300M</span>
+                        <span class="stat-delta stat-delta--positive" id="tokens-delta">+45M este mês</span>
+                    </article>
+                    <article class="stat-card surface surface--elevated">
+                        <span class="stat-label">Custo Direto Estimado</span>
+                        <span class="stat-value text-warn" id="savings-direct">~$110</span>
+                        <span class="stat-delta stat-delta--negative">Sem OmniRoute</span>
+                    </article>
+                    <article class="stat-card surface surface--elevated">
+                        <span class="stat-label">Custo com OmniRoute</span>
+                        <span class="stat-value text-accent" id="savings-routed">$12.09</span>
+                        <span class="stat-delta stat-delta--positive">89% economia</span>
+                    </article>
                 </div>
 
-                <div class="card p-4">
-                    <h4 class="text-sm font-bold">Cost Comparison</h4>
-                    <table class="w-full border-collapse">
+                <div class="surface surface--elevated" style="margin-top: var(--space-8); overflow-x: auto;">
+                    <table class="data-table" style="margin: 0;" role="table">
                         <thead>
-                            <tr class="border-b">
-                                <th class="py-2 px-4 text-left text-xs font-semibold">Period</th>
-                                <th class="py-2 px-4 text-left text-xs font-semibold">Tokens</th>
-                                <th class="py-2 px-4 text-left text-xs font-semibold">Cost Without OmniRoute</th>
-                                <th class="py-2 px-4 text-left text-xs font-semibold">Cost With OmniRoute</th>
-                                <th class="py-2 px-4 text-left text-xs font-semibold">Savings</th>
+                            <tr>
+                                <th scope="col">Período</th>
+                                <th scope="col">Tokens</th>
+                                <th scope="col">Custo Direto</th>
+                                <th scope="col">Custo OmniRoute</th>
+                                <th scope="col">Economia</th>
+                                <th scope="col">Provedor Principal</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td class="py-3 px-4">Set/2026</td>
-                                <td class="py-3 px-4">582.6M</td>
-                                <td class="py-3 px-4">$113.58</td>
-                                <td class="py-3 px-4">$113.58</td>
-                                <td class="py-3 px-4">0%</td>
-                            </tr>
-                            <tr>
-                                <td class="py-3 px-4">Oct/2026</td>
-                                <td class="py-3 px-4">300M</td>
-                                <td class="py-3 px-4">~$60</td>
-                                <td class="py-3 px-4">$12.09</td>
-                                <td class="py-3 px-4 text-green-500 font-medium">89%</td>
-                            </tr>
+                        <tbody id="savings-table-body">
+                            <!-- Populated by JS -->
                         </tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- Tab 6: Provider Topology -->
-        <section id="tab-topology" class="space-y-6 hidden">
-            <div class="card p-6 space-y-4">
-                <h3 class="text-lg font-bold">🧠 Real-Time Provider Topology</h3>
-                <p class="text-sm text-[var(--text-muted)]">Live visualization showing providers and combos.</p>
-                <div class="topology-container" id="topology-graph"></div>
-                <div class="topology-legend">
-                    <div class="legend-item">
-                        <div class="legend-color color-success"></div>
-                        <span>High Success Rate</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color color-warning"></div>
-                        <span>Medium Success Rate</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color color-danger"></div>
-                        <span>Low Success Rate</span>
+        <!-- System Topology Graph Section -->
+        <section class="section" id="section-topology" aria-labelledby="topology-graph-title" hidden>
+            <div class="container">
+                <h2 id="topology-graph-title" class="display-3" style="margin-bottom: var(--space-2);">Grafo de Topologia do Sistema</h2>
+                <p class="text-muted" style="margin-bottom: var(--space-8);">Visualização alternativa baseada em grafo mostrando relações entre combos, provedores e filas.</p>
+
+                <div class="surface surface--elevated" style="padding: var(--space-8); min-height: 400px; display: flex; align-items: center; justify-content: center;">
+                    <div style="text-align: center; color: var(--color-text-muted); max-width: 400px;">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto var(--space-4); opacity: 0.5;" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2"></rect><path d="M16 12.5V18"></path><path d="M12 14.5V18"></path><path d="M8 16.5V18"></path><path d="M4 12.5V18"></path><path d="M20 12.5V18"></path></svg>
+                        <h3 class="title" style="margin: 0 0 var(--space-2); color: var(--color-text);">Em Desenvolvimento</h3>
+                        <p class="body-sm">Visualização de grafo interativa (D3.js / Cytoscape) será implementada na próxima iteração. Use a aba <strong>Topologia</strong> principal para a visualização neural em tempo real.</p>
                     </div>
                 </div>
             </div>
         </section>
+    </main>
 
-        <script>
-            function switchTab(tabId) {
-                ['overview', 'providers', 'combo', 'tools', 'savings', 'topology'].forEach(t => {
-                    document.getElementById('tab-' + t).classList.add('hidden');
-                    document.getElementById('btn-' + t).className = "px-4 py-2 text-sm font-medium rounded-lg card hover:bg-[var(--surface-hover)] transition cursor-pointer";
-                });
-                document.getElementById('tab-' + tabId).classList.remove('hidden');
-                document.getElementById('btn-' + tabId).className = "px-4 py-2 text-sm font-semibold rounded-lg bg-[var(--primary)] text-white transition cursor-pointer";
+    <footer class="site-footer" role="contentinfo">
+        <div class="container">
+            <div style="display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
+                <span>Easy-O-Route v1.0.1 — Conectado ao OmniRoute em <code class="mono-xs" id="footer-omniroute">localhost:20128</code></span>
+                <span style="color: var(--color-border);">|</span>
+                <span>Combo ativo: <strong class="text-accent">economico</strong></span>
+                <span style="color: var(--color-border);">|</span>
+                <span class="mono-xs" id="footer-updated">Atualizado: —</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================
+        // DATA LAYER
+        // ============================================
+        const PROVIDERS = [
+            {
+                id: 'mistral',
+                name: 'Mistral',
+                role: 'Primário',
+                priority: 1,
+                color: '#00d4aa',
+                successRate: 95,
+                latency: '6.6s',
+                costPerMillion: 0,
+                status: 'online',
+                description: 'Mistral 7B / Mixtral - Gratuito via OmniRoute'
+            },
+            {
+                id: 'nvidia',
+                name: 'NVIDIA',
+                role: 'Secundário',
+                priority: 2,
+                color: '#76b900',
+                successRate: 81,
+                latency: '16.5s',
+                costPerMillion: 0,
+                status: 'online',
+                description: 'Nemotron 3 Ultra - Gratuito via OmniRoute'
+            },
+            {
+                id: 'google',
+                name: 'Google Gemini',
+                role: 'Terciário',
+                priority: 3,
+                color: '#4285f4',
+                successRate: 90,
+                latency: '3.8s',
+                costPerMillion: 0,
+                status: 'online',
+                description: 'Gemini 1.5 Flash - Gratuito via OmniRoute'
+            },
+            {
+                id: 'groq',
+                name: 'Groq',
+                role: 'Fallback',
+                priority: 4,
+                color: '#f472b6',
+                successRate: 10,
+                latency: '0.8s',
+                costPerMillion: 0.27,
+                status: 'degraded',
+                description: 'Llama 3 70B - Baixo custo, quota limitada'
+            },
+            {
+                id: 'deepseek',
+                name: 'DeepSeek',
+                role: 'Fallback',
+                priority: 5,
+                color: '#22d3ee',
+                successRate: 99,
+                latency: '2.1s',
+                costPerMillion: 0.14,
+                status: 'online',
+                description: 'DeepSeek V3 - Pago, alta confiabilidade'
             }
+        ];
 
-            function toggleTheme() {
-                const current = document.documentElement.getAttribute('data-theme');
-                const next = current === 'dark' ? 'light' : 'dark';
-                document.documentElement.setAttribute('data-theme', next);
-                document.getElementById('theme-toggle').textContent = next === 'dark' ? '🌞 Light Mode' : '🌓 Dark Mode';
+        const SAVINGS_DATA = [
+            { period: 'Set/2026', tokens: '582.6M', directCost: 113.58, routedCost: 113.58, savings: 0, primaryProvider: 'Mistral' },
+            { period: 'Out/2026', tokens: '300M', directCost: 60.00, routedCost: 12.09, savings: 79.85, primaryProvider: 'Mistral' },
+            { period: 'Nov/2026', tokens: '345M', directCost: 69.00, routedCost: 10.35, savings: 85.00, primaryProvider: 'Mistral' }
+        ];
+
+        const COMBO_YAML = `# Easy-O-Route Combo Configuration
+combo:
+  name: economico
+  description: "Fila prioritária econômica - gratuitos primeiro"
+  strategy: priority_reservation_queue
+
+providers:
+  - id: mistral
+    name: Mistral
+    priority: 1
+    tier: free
+    models: [mistral-7b, mixtral-8x7b]
+    weight: 100
+    timeout_ms: 30000
+
+  - id: nvidia
+    name: NVIDIA Nemotron
+    priority: 2
+    tier: free
+    models: [nemotron-3-ultra]
+    weight: 80
+    timeout_ms: 45000
+
+  - id: google
+    name: Google Gemini
+    priority: 3
+    tier: free
+    models: [gemini-1.5-flash]
+    weight: 90
+    timeout_ms: 20000
+
+  - id: groq
+    name: Groq
+    priority: 4
+    tier: paid
+    cost_per_million: 0.27
+    models: [llama-3-70b]
+    weight: 10
+    timeout_ms: 10000
+
+  - id: deepseek
+    name: DeepSeek
+    priority: 5
+    tier: paid
+    cost_per_million: 0.14
+    models: [deepseek-v3]
+    weight: 99
+    timeout_ms: 15000
+
+routing:
+  fallback_on_error: true
+  fallback_on_timeout: true
+  max_retries: 2
+  health_check_interval_ms: 30000`;
+
+        // ============================================
+        // STATE
+        // ============================================
+        let autoSimulation = true;
+        let simulationInterval = null;
+        let neuralAnimationId = null;
+        let lastUpdate = Date.now();
+
+        // Neural animation state
+        const neuralState = {
+            center: { x: 0, y: 0, radius: 0 },
+            neurons: [],
+            particles: [],
+            connections: [],
+            time: 0
+        };
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const canvas = document.getElementById('neural-canvas-el');
+        const ctx = canvas.getContext('2d');
+        const neuralLegend = document.getElementById('neural-legend');
+        const providerStrip = document.getElementById('provider-strip');
+        const providersTableBody = document.getElementById('providers-table-body');
+        const priorityList = document.getElementById('priority-list');
+        const comboYaml = document.getElementById('combo-yaml');
+        const savingsTableBody = document.getElementById('savings-table-body');
+        const btnSimulate = document.getElementById('btn-simulate');
+        const btnToggleAuto = document.getElementById('btn-toggle-auto');
+        const autoSimLabel = document.getElementById('auto-sim-label');
+        const connectionStatus = document.getElementById('connection-status');
+        const themeToggle = document.getElementById('theme-toggle');
+
+        // Metric elements
+        const metricProviders = document.getElementById('metric-providers');
+        const metricUptime = document.getElementById('metric-uptime');
+        const metricSavings = document.getElementById('metric-savings');
+        const metricLatency = document.getElementById('metric-latency');
+
+        // Footer
+        const footerOmniroute = document.getElementById('footer-omniroute');
+        const footerUpdated = document.getElementById('footer-updated');
+
+        // ============================================
+        // UTILITIES
+        // ============================================
+        function formatNumber(n) {
+            if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+            if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+            if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+            return String(n);
+        }
+
+        function formatCurrency(n) {
+            return '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function getStatusConfig(status) {
+            const configs = {
+                online: { class: 'status-dot--online', label: 'Online', badge: 'badge--primary' },
+                degraded: { class: 'status-dot--degraded', label: 'Degradado', badge: 'badge--warn' },
+                offline: { class: 'status-dot--offline', label: 'Offline', badge: 'badge--neutral' }
+            };
+            return configs[status] || configs.offline;
+        }
+
+        function copyToClipboard(type) {
+            let text = '';
+            if (type === 'windows-script') {
+                text = `@echo off
+set OMNIROUTE_API_KEY=SUA_CHAVE_OMNIROUTE
+set ANTHROPIC_BASE_URL=http://localhost:20128
+set ANTHROPIC_API_KEY=%OMNIROUTE_API_KEY%
+claude %*`;
+            } else {
+                text = `#!/bin/bash
+OMNIROUTE_API_KEY="SUA_CHAVE_OMNIROUTE"
+ANTHROPIC_BASE_URL="http://localhost:20128"
+ANTHROPIC_API_KEY="$OMNIROUTE_API_KEY"
+claude "$@"`;
             }
-
-            function switchToTopology() {
-                switchTab('topology');
-                // Initialize topology visualization
-                initializeTopology();
-            }
-
-            function initializeTopology() {
-                const brain = document.querySelector('.brain');
-                const providers = [
-                    { name: 'Mistral', x: 150, y: -100, active: true, successRate: 95, latency: '~6.6s' },
-                    { name: 'NVIDIA', x: 250, y: -50, active: true, successRate: 81, latency: '~16.5s' },
-                    { name: 'Google', x: 350, y: 0, active: true, successRate: 90, latency: '~3.8s' },
-                    { name: 'Groq', x: 250, y: 50, active: false, successRate: 10, latency: '~0.8s' },
-                    { name: 'DeepSeek', x: 150, y: 100, active: true, successRate: 99, latency: '~2.1s' }
-                ];
-
-                // Clear any existing visualization
-                brain.innerHTML = '<div class="brain-core">EOR</div>';
-
-                // Add neurons
-                providers.forEach(provider => {
-                    // Create neuron
-                    const neuron = document.createElement('div');
-                    neuron.className = 'neuron' + (provider.active ? ' active' : '');
-                    neuron.style.left = `${provider.x}px`;
-                    neuron.style.top = `${provider.y}px`;
-                    brain.appendChild(neuron);
-
-                    // Add provider label
-                    const label = document.createElement('div');
-                    label.className = 'provider-label';
-                    label.style.left = `${provider.x + 20}px`;
-                    label.style.top = `${provider.y - 20}px`;
-                    label.textContent = provider.name;
-                    brain.appendChild(label);
-
-                    // Add connection line
-                    const connection = document.createElement('div');
-                    connection.className = 'connection' + (provider.active ? ' active' : '');
-                    connection.style.left = '150px';
-                    connection.style.top = `${provider.y + 55}px`;
-                    connection.style.width = `${Math.abs(provider.x - 150)}px`;
-                    brain.appendChild(connection);
-
-                    // Add status info
-                    const status = document.createElement('div');
-                    status.className = 'provider-status';
-                    status.style.left = `${provider.x + 20}px`;
-                    status.style.top = `${provider.y + 20}px`;
-                    status.style.fontSize = '10px';
-                    status.innerHTML = `<span class="text-[var(--text-muted)]">${provider.successRate}%</span> | <span class="text-[var(--text-muted)]">${provider.latency}</span>`;
-                    brain.appendChild(status);
-                });
-
-                // Add request animation
-                const requestAnimation = () => {
-                    const neurons = document.querySelectorAll('.neuron');
-                    const connections = document.querySelectorAll('.connection');
-                    const activeNeurons = Math.floor(Math.random() * 3) + 1; // Random 1-3 active neurons
-
-                    // Reset all to inactive
-                    neurons.forEach(neuron => {
-                        neuron.classList.remove('active');
-                    });
-                    connections.forEach(connection => {
-                        connection.classList.remove('active');
-                    });
-
-                    // Activate random neurons and their connections
-                    for (let i = 0; i < activeNeurons; i++) {
-                        const randomIndex = Math.floor(Math.random() * providers.length);
-                        const provider = providers[randomIndex];
-
-                        if (provider.active) {
-                            const neuron = neurons[randomIndex];
-                            const connection = connections[randomIndex];
-
-                            neuron.classList.add('active');
-                            connection.classList.add('active');
-
-                            // Pulse effect
-                            neuron.style.transform = 'scale(1.2)';
-                            setTimeout(() => {
-                                neuron.style.transform = '';
-                            }, 300);
-                        }
-                    }
-                };
-
-                // Start animation
-                requestAnimation();
-                setInterval(requestAnimation, 2000);
-
-                // Add real-time data update simulation
-                setInterval(() => {
-                    // Simulate real-time updates
-                    const randomProvider = providers[Math.floor(Math.random() * providers.length)];
-
-                    // Update active status
-                    randomProvider.active = !randomProvider.active;
-
-                    // Update visualization
-                    const neuron = document.querySelectorAll('.neuron')[Math.floor(Math.random() * providers.length)];
-                    const connection = document.querySelectorAll('.connection')[Math.floor(Math.random() * providers.length)];
-
-                    if (randomProvider.active) {
-                        neuron.classList.add('active');
-                        connection.classList.add('active');
-                    } else {
-                        neuron.classList.remove('active');
-                        connection.classList.remove('active');
-                    }
-                }, 5000);
-            }
-
-            // Initialize the first tab
-            document.addEventListener('DOMContentLoaded', () => {
-                switchTab('overview');
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target.closest('button');
+                const original = btn.textContent;
+                btn.textContent = 'Copiado!';
+                btn.style.backgroundColor = 'var(--color-accent-dim)';
+                btn.style.borderColor = 'var(--color-accent)';
+                btn.style.color = 'var(--color-accent)';
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.style.backgroundColor = '';
+                    btn.style.borderColor = '';
+                    btn.style.color = '';
+                }, 2000);
             });
-        </script>
-    </div>
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            footerUpdated.textContent = `Atualizado: ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+        }
+
+        // ============================================
+        // NEURAL CANVAS ANIMATION
+        // ============================================
+        function resizeCanvas() {
+            const container = document.getElementById('neural-canvas');
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+            ctx.scale(dpr, dpr);
+
+            // Calculate center
+            neuralState.center.x = rect.width / 2;
+            neuralState.center.y = rect.height * 0.45;
+            neuralState.center.radius = Math.min(rect.width, rect.height) * 0.18;
+
+            // Position neurons in organic arrangement around center
+            const positions = [
+                { angle: -2.2, distance: 1.8 },  // Mistral - top-left
+                { angle: -1.2, distance: 1.6 },  // NVIDIA - top
+                { angle: -0.2, distance: 1.9 },  // Google - top-right
+                { angle: 1.0, distance: 1.7 },   // Groq - right
+                { angle: 2.1, distance: 1.8 }    // DeepSeek - bottom-right
+            ];
+
+            neuralState.neurons = PROVIDERS.map((p, i) => {
+                const pos = positions[i];
+                const baseRadius = Math.min(rect.width, rect.height) * 0.055;
+                return {
+                    ...p,
+                    x: neuralState.center.x + Math.cos(pos.angle) * neuralState.center.radius * pos.distance,
+                    y: neuralState.center.y + Math.sin(pos.angle) * neuralState.center.radius * pos.distance,
+                    baseRadius,
+                    currentRadius: baseRadius,
+                    targetRadius: baseRadius,
+                    pulsePhase: 0,
+                    pulseIntensity: 0,
+                    active: p.status === 'online',
+                    particles: []
+                };
+            });
+
+            // Build connections
+            neuralState.connections = neuralState.neurons.map(n => ({
+                from: neuralState.center,
+                to: { x: n.x, y: n.y },
+                active: false,
+                flowProgress: 0,
+                flowSpeed: 0,
+                particles: []
+            }));
+        }
+
+        function drawNeuralBackground() {
+            const { center } = neuralState;
+            const gradient = ctx.createRadialGradient(
+                center.x, center.y, 0,
+                center.x, center.y, Math.max(canvas.width, canvas.height) / 2
+            );
+            gradient.addColorStop(0, 'rgba(0, 212, 170, 0.03)');
+            gradient.addColorStop(1, 'transparent');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Subtle grid pattern
+            ctx.strokeStyle = 'rgba(0, 212, 170, 0.02)';
+            ctx.lineWidth = 1;
+            const gridSize = 40;
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function drawConnection(conn, neuron, index) {
+            const { from, to, active, flowProgress, particles } = conn;
+
+            // Base connection line
+            ctx.beginPath();
+            ctx.moveTo(from.x, from.y);
+
+            // Curved path with slight organic curve
+            const cx = (from.x + to.x) / 2 + Math.sin(neuralState.time * 0.001 + index) * 20;
+            const cy = (from.y + to.y) / 2 + Math.cos(neuralState.time * 0.0013 + index) * 15;
+            ctx.quadraticCurveTo(cx, cy, to.x, to.y);
+
+            if (active) {
+                // Glow line
+                ctx.strokeStyle = neuron.color;
+                ctx.lineWidth = 3;
+                ctx.shadowColor = neuron.color;
+                ctx.shadowBlur = 15;
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+
+                // Core line
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            } else {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([8, 12]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Flow particles
+            if (active && flowProgress > 0) {
+                particles.forEach(p => {
+                    if (p.life > 0) {
+                        const px = from.x + (to.x - from.x) * p.progress + (cx - (from.x + to.x) / 2) * (1 - Math.abs(p.progress - 0.5) * 2);
+                        const py = from.y + (to.y - from.y) * p.progress + (cy - (from.y + to.y) / 2) * (1 - Math.abs(p.progress - 0.5) * 2);
+
+                        ctx.beginPath();
+                        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
+                        ctx.fill();
+                    }
+                });
+            }
+        }
+
+        function drawNeuron(neuron) {
+            const { x, y, currentRadius, color, active, pulseIntensity, particles } = neuron;
+
+            // Outer glow ring when active
+            if (active && pulseIntensity > 0) {
+                const glowRadius = currentRadius + 8 + pulseIntensity * 12;
+                const gradient = ctx.createRadialGradient(x, y, currentRadius, x, y, glowRadius);
+                gradient.addColorStop(0, hexToRgba(color, 0.3 * pulseIntensity));
+                gradient.addColorStop(1, 'transparent');
+                ctx.beginPath();
+                ctx.arc(x, y, glowRadius, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+            }
+
+            // Connection target ring
+            ctx.beginPath();
+            ctx.arc(x, y, currentRadius + 3, 0, Math.PI * 2);
+            ctx.strokeStyle = active ? color : 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = active ? 2 : 1;
+            ctx.stroke();
+
+            // Neuron core
+            const coreGradient = ctx.createRadialGradient(
+                x - currentRadius * 0.3, y - currentRadius * 0.3, 0,
+                x, y, currentRadius
+            );
+            if (active) {
+                coreGradient.addColorStop(0, '#ffffff');
+                coreGradient.addColorStop(0.5, color);
+                coreGradient.addColorStop(1, shadeColor(color, -30));
+            } else {
+                coreGradient.addColorStop(0, '#4a5468');
+                coreGradient.addColorStop(1, '#2a3040');
+            }
+
+            ctx.beginPath();
+            ctx.arc(x, y, currentRadius, 0, Math.PI * 2);
+            ctx.fillStyle = coreGradient;
+            ctx.fill();
+
+            // Inner highlight
+            ctx.beginPath();
+            ctx.arc(x - currentRadius * 0.25, y - currentRadius * 0.25, currentRadius * 0.3, 0, Math.PI * 2);
+            ctx.fillStyle = active ? 'rgba(255, 255, 255, 0.4)' : 'rgba(255, 255, 255, 0.05)';
+            ctx.fill();
+
+            // Pulse particles
+            particles.forEach(p => {
+                if (p.life > 0) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
+                    ctx.fill();
+                }
+            });
+
+            // Label
+            ctx.font = '500 11px "Space Grotesk", sans-serif';
+            ctx.fillStyle = active ? color : 'rgba(255, 255, 255, 0.5)';
+            ctx.textAlign = 'center';
+            ctx.fillText(neuron.name, x, y + currentRadius + 18);
+
+            // Status dot
+            ctx.beginPath();
+            ctx.arc(x + currentRadius - 4, y - currentRadius + 4, 5, 0, Math.PI * 2);
+            ctx.fillStyle = active ? '#00d4aa' : '#4a5468';
+            ctx.fill();
+            ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim();
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function drawCenterBrain() {
+            const { center } = neuralState;
+            const r = center.radius;
+
+            // Outer glow
+            const glowGradient = ctx.createRadialGradient(center.x, center.y, r * 0.5, center.x, center.y, r * 1.5);
+            glowGradient.addColorStop(0, 'rgba(0, 212, 170, 0.15)');
+            glowGradient.addColorStop(1, 'transparent');
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, r * 1.5, 0, Math.PI * 2);
+            ctx.fillStyle = glowGradient;
+            ctx.fill();
+
+            // Brain surface rings
+            for (let i = 3; i >= 0; i--) {
+                const ringR = r * (0.6 + i * 0.12);
+                ctx.beginPath();
+                ctx.arc(center.x, center.y, ringR, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(0, 212, 170, ${0.08 + i * 0.03})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            // Core
+            const coreGradient = ctx.createRadialGradient(
+                center.x - r * 0.3, center.y - r * 0.3, 0,
+                center.x, center.y, r
+            );
+            coreGradient.addColorStop(0, '#00f5c4');
+            coreGradient.addColorStop(0.4, '#00d4aa');
+            coreGradient.addColorStop(1, '#00967a');
+
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = coreGradient;
+            ctx.fill();
+
+            // Core highlight
+            ctx.beginPath();
+            ctx.arc(center.x - r * 0.25, center.y - r * 0.25, r * 0.35, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.fill();
+
+            // "EOR" text
+            ctx.font = '700 20px "Space Grotesk", sans-serif';
+            ctx.fillStyle = '#051a12';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('EOR', center.x, center.y + 1);
+
+            // Subtle pulse ring
+            const pulsePhase = (neuralState.time % 3000) / 3000;
+            if (pulsePhase < 0.5) {
+                const pulseR = r + pulsePhase * 30;
+                ctx.beginPath();
+                ctx.arc(center.x, center.y, pulseR, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(0, 212, 170, ${(0.5 - pulsePhase) * 0.4})`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        function hexToRgba(hex, alpha) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function shadeColor(hex, percent) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            const factor = 1 + percent / 100;
+            const nr = Math.max(0, Math.min(255, Math.round(r * factor)));
+            const ng = Math.max(0, Math.min(255, Math.round(g * factor)));
+            const nb = Math.max(0, Math.min(255, Math.round(b * factor)));
+            return `#${nr.toString(16).padStart(2, '0')}${ng.toString(16).padStart(2, '0')}${nb.toString(16).padStart(2, '0')}`;
+        }
+
+        function createFlowParticles(connection, neuron) {
+            const count = 3 + Math.floor(Math.random() * 3);
+            for (let i = 0; i < count; i++) {
+                connection.particles.push({
+                    progress: 0,
+                    size: 2 + Math.random() * 2,
+                    opacity: 0.6 + Math.random() * 0.4,
+                    life: 1,
+                    delay: i * 80
+                });
+            }
+
+            // Neuron pulse particles
+            for (let i = 0; i < 5; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = neuron.currentRadius + 5 + Math.random() * 10;
+                neuron.particles.push({
+                    x: neuron.x + Math.cos(angle) * dist,
+                    y: neuron.y + Math.sin(angle) * dist,
+                    vx: Math.cos(angle) * (1 + Math.random()),
+                    vy: Math.sin(angle) * (1 + Math.random()),
+                    size: 1.5 + Math.random() * 2,
+                    opacity: 0.8,
+                    life: 1
+                });
+            }
+        }
+
+        function updateParticles(deltaTime) {
+            // Connection particles
+            neuralState.connections.forEach(conn => {
+                conn.particles = conn.particles.filter(p => {
+                    p.life -= deltaTime * 0.002;
+                    if (p.life <= 0) return false;
+                    p.progress += deltaTime * 0.0015 * (1 + Math.random() * 0.5);
+                    p.opacity = p.life * 0.8;
+                    return p.progress < 1;
+                });
+            });
+
+            // Neuron particles
+            neuralState.neurons.forEach(n => {
+                n.particles = n.particles.filter(p => {
+                    p.life -= deltaTime * 0.003;
+                    if (p.life <= 0) return false;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.opacity = p.life * 0.8;
+                    p.size *= 0.98;
+                    return true;
+                });
+            });
+        }
+
+        function animateNeural(timestamp) {
+            if (!neuralState.lastTime) neuralState.lastTime = timestamp;
+            const deltaTime = timestamp - neuralState.lastTime;
+            neuralState.lastTime = timestamp;
+            neuralState.time = timestamp;
+
+            // Clear
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.scale(1, 1); // Already scaled by DPR in resizeCanvas
+
+            drawNeuralBackground();
+
+            // Update neurons
+            neuralState.neurons.forEach((neuron, i) => {
+                const conn = neuralState.connections[i];
+
+                // Pulse animation
+                if (neuron.active) {
+                    neuron.pulsePhase += deltaTime * 0.003;
+                    neuron.pulseIntensity = 0.3 + Math.sin(neuron.pulsePhase) * 0.2;
+                    neuron.targetRadius = neuron.baseRadius * (1 + neuron.pulseIntensity * 0.15);
+                } else {
+                    neuron.pulseIntensity *= 0.95;
+                    neuron.targetRadius = neuron.baseRadius;
+                }
+
+                neuron.currentRadius += (neuron.targetRadius - neuron.currentRadius) * 0.1;
+
+                // Connection flow
+                if (conn.active) {
+                    conn.flowProgress += deltaTime * 0.001;
+                    if (conn.flowProgress >= 1) {
+                        conn.flowProgress = 0;
+                        conn.active = false;
+                        neuron.pulseIntensity = 1;
+                    }
+                } else {
+                    conn.flowProgress *= 0.95;
+                }
+            });
+
+            updateParticles(deltaTime);
+
+            // Draw connections first (behind neurons)
+            neuralState.connections.forEach((conn, i) => {
+                drawConnection(conn, neuralState.neurons[i], i);
+            });
+
+            // Draw center brain
+            drawCenterBrain();
+
+            // Draw neurons
+            neuralState.neurons.forEach(drawNeuron);
+
+            ctx.restore();
+            neuralAnimationId = requestAnimationFrame(animateNeural);
+        }
+
+        function triggerNeuronActivation(index) {
+            const neuron = neuralState.neurons[index];
+            const conn = neuralState.connections[index];
+
+            if (!neuron.active) return;
+
+            conn.active = true;
+            conn.flowProgress = 0;
+            conn.particles = [];
+            createFlowParticles(conn, neuron);
+        }
+
+        function triggerRandomActivation() {
+            const activeNeurons = neuralState.neurons
+                .map((n, i) => ({ n, i }))
+                .filter(x => x.n.active);
+
+            if (activeNeurons.length === 0) return;
+
+            const count = 1 + Math.floor(Math.random() * Math.min(3, activeNeurons.length));
+            const shuffled = [...activeNeurons].sort(() => Math.random() - 0.5);
+
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    triggerNeuronActivation(shuffled[i].i);
+                }, i * 150);
+            }
+        }
+
+        // ============================================
+        // RENDER FUNCTIONS
+        // ============================================
+        function renderNeuralLegend() {
+            neuralLegend.innerHTML = '';
+            PROVIDERS.forEach(p => {
+                const status = getStatusConfig(p.status);
+                const item = document.createElement('div');
+                item.className = 'legend-item';
+                item.style.display = 'inline-flex';
+                item.style.alignItems = 'center';
+                item.style.gap = 'var(--space-2)';
+                item.style.fontSize = 'var(--text-sm)';
+                item.style.color = 'var(--color-text-muted)';
+                item.innerHTML = `
+                    <span class="legend-swatch" style="background: ${p.color}; box-shadow: 0 0 8px ${p.color}80;"></span>
+                    <span style="font-weight: 500; color: var(--color-text);">${p.name}</span>
+                    <span class="badge ${status.badge}" style="font-size: var(--text-xs);">${p.role}</span>
+                    <span class="mono-xs" style="color: var(--color-text-dim);">${p.successRate}% · ${p.latency}</span>
+                `;
+                neuralLegend.appendChild(item);
+            });
+        }
+
+        function renderProviderStrip() {
+            providerStrip.innerHTML = '';
+            PROVIDERS.forEach(p => {
+                const status = getStatusConfig(p.status);
+                const card = document.createElement('article');
+                card.className = 'provider-card surface surface--interactive';
+                card.style.cursor = 'pointer';
+                card.setAttribute('role', 'listitem');
+                card.setAttribute('tabindex', '0');
+                card.onclick = () => switchTab('providers');
+                card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchTab('providers'); } };
+                card.innerHTML = `
+                    <div class="provider-avatar" style="background: ${p.color};">${p.name.charAt(0)}</div>
+                    <div class="provider-info">
+                        <div class="provider-name">${p.name}</div>
+                        <div class="provider-meta">
+                            <span class="badge ${status.badge}">${p.role}</span>
+                            <span class="mono-xs">${p.successRate}% sucesso</span>
+                            <span class="mono-xs">${p.latency} latência</span>
+                        </div>
+                    </div>
+                    <div class="provider-stats">
+                        <span class="status-dot ${status.class}" aria-hidden="true"></span>
+                        <span class="caption" style="color: var(--color-text-muted);">${status.label}</span>
+                    </div>
+                `;
+                providerStrip.appendChild(card);
+            });
+        }
+
+        function renderProvidersTable() {
+            providersTableBody.innerHTML = '';
+            PROVIDERS.forEach((p, i) => {
+                const status = getStatusConfig(p.status);
+                const row = document.createElement('tr');
+                row.style.cursor = 'pointer';
+                row.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center; gap: var(--space-3);">
+                            <div class="provider-avatar" style="background: ${p.color}; width: 32px; height: 32px; font-size: var(--text-xs);">${p.name.charAt(0)}</div>
+                            <div>
+                                <div style="font-weight: 600;">${p.name}</div>
+                                <div class="caption text-dim">${p.description}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge ${status.badge}">${p.role}</span>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: var(--space-2);">
+                            <div style="flex: 1; height: 6px; background: var(--color-border); border-radius: var(--radius-full); overflow: hidden;">
+                                <div style="width: ${p.successRate}%; height: 100%; background: ${p.successRate >= 90 ? 'var(--color-accent)' : p.successRate >= 70 ? 'var(--color-warn)' : 'var(--color-danger)'}; border-radius: var(--radius-full); transition: width var(--duration-slow) var(--ease-out-expo);"></div>
+                            </div>
+                            <span class="mono-sm" style="font-weight: 600; min-width: 40px; text-align: right;">${p.successRate}%</span>
+                        </div>
+                    </td>
+                    <td><span class="mono-sm">${p.latency}</span></td>
+                    <td><span class="mono-sm">${p.costPerMillion === 0 ? 'Grátis' : '$' + p.costPerMillion + '/1M'}</span></td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: var(--space-2);">
+                            <span class="status-dot ${status.class}" aria-hidden="true"></span>
+                            <span class="caption" style="text-transform: capitalize;">${status.label}</span>
+                        </div>
+                    </td>
+                `;
+                providersTableBody.appendChild(row);
+            });
+        }
+
+        function renderPriorityList() {
+            priorityList.innerHTML = '';
+            [...PROVIDERS].sort((a, b) => a.priority - b.priority).forEach((p, i) => {
+                const status = getStatusConfig(p.status);
+                const isFree = p.costPerMillion === 0;
+                const item = document.createElement('div');
+                item.className = 'surface surface--interactive';
+                item.style.padding = 'var(--space-4)';
+                item.style.display = 'flex';
+                item.style.alignItems = 'center';
+                item.style.gap = 'var(--space-4)';
+                item.style.position = 'relative';
+                item.style.overflow = 'hidden';
+                item.innerHTML = `
+                    <div style="width: 36px; height: 36px; border-radius: var(--radius-md); background: linear-gradient(135deg, ${p.color} 0%, ${shadeColor(p.color, -20)} 100%); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--color-bg); font-size: var(--text-lg); flex-shrink: 0; z-index: 1; box-shadow: 0 2px 8px ${hexToRgba(p.color, 0.4)};">${p.priority}</div>
+                    <div style="flex: 1; min-width: 0; z-index: 1;">
+                        <div style="display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
+                            <span style="font-weight: 600; font-size: var(--text-base);">${p.name}</span>
+                            <span class="badge ${status.badge}">${p.role}</span>
+                            ${isFree ? '<span class="badge badge--primary" style="background: var(--color-accent-dim); color: var(--color-accent);">Gratuito</span>' : `<span class="badge badge--warn" style="background: var(--color-warn-dim); color: var(--color-warn);">$${p.costPerMillion}/1M tokens</span>`}
+                        </div>
+                        <div class="provider-meta" style="margin-top: var(--space-1);">
+                            <span class="mono-xs">${p.successRate}% sucesso</span>
+                            <span class="mono-xs">${p.latency} latência</span>
+                            <span class="mono-xs">${p.description}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: var(--space-2); z-index: 1;">
+                        <span class="status-dot ${status.class}" aria-hidden="true"></span>
+                        <span class="caption" style="color: var(--color-text-muted); text-transform: capitalize;">${status.label}</span>
+                    </div>
+                    ${isFree ? '' : '<div style="position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, rgba(251, 191, 36, 0.05) 100%); pointer-events: none;"></div>'}
+                `;
+                priorityList.appendChild(item);
+            });
+        }
+
+        function renderComboYaml() {
+            comboYaml.textContent = COMBO_YAML;
+            // Simple syntax highlighting
+            comboYaml.innerHTML = COMBO_YAML
+                .replace(/^#(.*)$/gm, '<span class="comment">#$1</span>')
+                .replace(/^(\s+)([\w-]+:)/gm, '$1<span class="keyword">$2</span>')
+                .replace(/: ([\w\/\.-]+)/gm, ': <span class="string">$1</span>')
+                .replace(/: (\d+\.?\d*)/gm, ': <span class="variable">$1</span>')
+                .replace(/: (true|false)/gm, ': <span class="variable">$1</span>');
+        }
+
+        function renderSavingsTable() {
+            savingsTableBody.innerHTML = '';
+            SAVINGS_DATA.forEach(d => {
+                const savingsPct = d.directCost > 0 ? ((d.savings / d.directCost) * 100).toFixed(1) : 0;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><span class="mono-sm">${d.period}</span></td>
+                    <td><span class="mono-sm">${d.tokens}</span></td>
+                    <td><span class="mono-sm text-warn">${formatCurrency(d.directCost)}</span></td>
+                    <td><span class="mono-sm text-accent">${formatCurrency(d.routedCost)}</span></td>
+                    <td><span class="mono-sm" style="font-weight: 600; color: ${d.savings > 0 ? 'var(--color-accent)' : 'var(--color-text-muted)'};">${d.savings > 0 ? formatCurrency(d.savings) + ` (${savingsPct}%)` : '—'}</span></td>
+                    <td>${d.primaryProvider}</td>
+                `;
+                savingsTableBody.appendChild(row);
+            });
+        }
+
+        function renderAll() {
+            renderNeuralLegend();
+            renderProviderStrip();
+            renderProvidersTable();
+            renderPriorityList();
+            renderComboYaml();
+            renderSavingsTable();
+            updateTimestamp();
+
+            // Update hero metrics
+            const onlineCount = PROVIDERS.filter(p => p.status === 'online').length;
+            metricProviders.textContent = PROVIDERS.length;
+            metricUptime.textContent = '99.9%';
+            metricSavings.textContent = '89%';
+            metricLatency.textContent = '< 2s';
+
+            footerOmniroute.textContent = 'localhost:20128';
+        }
+
+        // ============================================
+        // TABS
+        // ============================================
+        const tabSections = {
+            topology: document.querySelector('.topology-section'),
+            providers: document.getElementById('section-providers'),
+            combo: document.getElementById('section-combo'),
+            tools: document.getElementById('section-tools'),
+            savings: document.getElementById('section-savings'),
+            topologyGraph: document.getElementById('section-topology')
+        };
+
+        function switchTab(tabId) {
+            Object.entries(tabSections).forEach(([id, el]) => {
+                if (el) el.hidden = id !== tabId;
+            });
+
+            // Update tab buttons if they exist
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.classList.toggle('tab--active', btn.dataset.tab === tabId);
+            });
+
+            // Scroll to top of main content
+            document.getElementById('main-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            // If switching to topology, ensure canvas is sized
+            if (tabId === 'topology') {
+                setTimeout(resizeCanvas, 50);
+            }
+        }
+
+        // ============================================
+        // SIMULATION CONTROLS
+        // ============================================
+        function triggerSimulation() {
+            triggerRandomActivation();
+
+            // Visual feedback on button
+            btnSimulate.style.transform = 'scale(0.95)';
+            setTimeout(() => { btnSimulate.style.transform = ''; }, 100);
+        }
+
+        function toggleAutoSimulation() {
+            autoSimulation = !autoSimulation;
+            autoSimLabel.textContent = autoSimulation ? 'Pausar Auto' : 'Auto Simulação';
+            btnToggleAuto.setAttribute('aria-pressed', autoSimulation);
+
+            if (autoSimulation) {
+                startAutoSimulation();
+            } else {
+                stopAutoSimulation();
+            }
+        }
+
+        function startAutoSimulation() {
+            if (simulationInterval) return;
+            simulationInterval = setInterval(() => {
+                if (Math.random() < 0.7) triggerRandomActivation();
+            }, 2500 + Math.random() * 2000);
+        }
+
+        function stopAutoSimulation() {
+            if (simulationInterval) {
+                clearInterval(simulationInterval);
+                simulationInterval = null;
+            }
+        }
+
+        // ============================================
+        // THEME
+        // ============================================
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', next);
+
+            // Re-render canvas with new colors
+            setTimeout(resizeCanvas, 50);
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = saved || (prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+            themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        // ============================================
+        // OMNIROUTE CONNECTION STATUS
+        // ============================================
+        async function checkOmniRouteConnection() {
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 3000);
+                const res = await fetch('/api/omniroute/health', {
+                    signal: controller.signal
+                });
+                clearTimeout(timeout);
+
+                if (res.ok) {
+                    connectionStatus.textContent = '● OmniRoute conectado';
+                    connectionStatus.style.color = 'var(--color-accent)';
+                } else {
+                    throw new Error('HTTP ' + res.status);
+                }
+            } catch (e) {
+                connectionStatus.textContent = '○ OmniRoute indisponível';
+                connectionStatus.style.color = 'var(--color-warn)';
+            }
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        function init() {
+            initTheme();
+            renderAll();
+            resizeCanvas();
+            neuralAnimationId = requestAnimationFrame(animateNeural);
+            startAutoSimulation();
+            checkOmniRouteConnection();
+
+            // Periodic connection check
+            setInterval(checkOmniRouteConnection, 30000);
+            setInterval(updateTimestamp, 1000);
+
+            // Resize handler
+            let resizeTimeout;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(() => {
+                    resizeCanvas();
+                }, 100);
+            });
+
+            // Tab buttons delegation
+            document.addEventListener('click', e => {
+                const tabBtn = e.target.closest('[data-tab]');
+                if (tabBtn) {
+                    e.preventDefault();
+                    switchTab(tabBtn.dataset.tab);
+                }
+            });
+
+            // Keyboard navigation for tabs
+            document.addEventListener('keydown', e => {
+                if (e.target.matches('[data-tab]') && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    switchTab(e.target.dataset.tab);
+                }
+            });
+
+            // Add data-tab attributes to tab buttons for delegation
+            document.querySelectorAll('button[onclick^="switchTab"]').forEach(btn => {
+                const match = btn.onclick.toString().match(/switchTab\('(\w+)'\)/);
+                if (match) btn.dataset.tab = match[1];
+            });
+
+            console.log('[Easy-O-Route] Dashboard initialized — Neural topology active');
+        }
+
+        // Start when DOM ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        // Cleanup on unload
+        window.addEventListener('beforeunload', () => {
+            if (neuralAnimationId) cancelAnimationFrame(neuralAnimationId);
+            if (simulationInterval) clearInterval(simulationInterval);
+        });
+    </script>
 </body>
 </html>

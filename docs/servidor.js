@@ -27,8 +27,16 @@ const server = http.createServer(async (req, res) => {
     if (TOKEN) headers.Authorization = 'Bearer ' + TOKEN;
     if (req.headers['content-type']) headers['Content-Type'] = req.headers['content-type'];
 
+    // Map /api/omniroute/* -> /api/* on OmniRoute, /api/* -> /* on OmniRoute
+    let upstreamPath = url.pathname;
+    if (upstreamPath.startsWith('/api/omniroute/')) {
+      upstreamPath = '/api' + upstreamPath.slice('/api/omniroute'.length);
+    } else if (upstreamPath.startsWith('/api/')) {
+      upstreamPath = upstreamPath.slice('/api'.length);
+    }
+
     try {
-      const upstream = await fetch(UPSTREAM.origin + url.pathname.replace('/api', '') + url.search, {
+      const upstream = await fetch(UPSTREAM.origin + upstreamPath + url.search, {
         method: req.method, headers, body
       });
       const buf = Buffer.from(await upstream.arrayBuffer());
