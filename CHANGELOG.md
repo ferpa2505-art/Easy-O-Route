@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `check` no longer reports "all good" when a combo does not answer: it now sends a short test message to each combo (skip with `--no-test`; it uses a few tokens).
+- `check` warns about combos using the `pipeline` strategy, where one failing step fails the whole combo.
+
 ## [1.2.0] - 2026-11-29
 
 ### Added
