@@ -106,6 +106,10 @@ Commands:
   status      Show OmniRoute status
   check       Check the OmniRoute setup and suggest improvements
   providers   List, check and suggest AI providers (free and paid)
+  claude      Create Claude Code launchers that talk to the local gateway
+  prices      List models with no price, or mark them as zero cost
+  autostart   Reliable logon start, with a boot log
+  open        Open the OmniRoute dashboard in the default browser
   version     Show the Easy-O-Route version
   help        Display help
 
@@ -136,7 +140,48 @@ easy-o-route status --verbose
 ```bash
 easy-o-route check           # Run all checks (installation, running service, Node.js, etc.)
 easy-o-route check --verbose # More details
-easy-o-route check --fix     # Try to fix issues automatically
+easy-o-route check --fix     # Try safe fixes (never zeroes prices without asking)
+```
+
+### `claude`
+
+Creates a launcher that points Claude Code at OmniRoute. The gateway key is read from a file at runtime and is never written into the script. The global `claude` command is left unchanged.
+
+```bash
+easy-o-route claude                  # ~/.local/bin/claude-eco, tier map on
+easy-o-route claude --combo rapido   # haiku/sonnet/opus all use combo/rapido if --no-tier-map
+easy-o-route claude --print          # show the script, write nothing
+easy-o-route claude --force          # overwrite, keeping a .bak
+```
+
+Default tier map: haiku → `combo/rapido`, sonnet → `combo/economico`, opus → `combo/melhores`.
+
+### `prices`
+
+```bash
+easy-o-route prices                  # list models with recent usage and no price
+easy-o-route prices --fill-zero      # PATCH {input:0, output:0}; asks before writing
+easy-o-route prices --dry-run        # show the payload only
+```
+
+This never calls `DELETE /api/pricing` (that endpoint wipes every override).
+
+### `autostart`
+
+```bash
+easy-o-route autostart enable
+easy-o-route autostart status
+easy-o-route autostart disable
+```
+
+`omniroute autostart enable` afterwards overwrites this registration and drops the log.
+
+### `open`
+
+```bash
+easy-o-route open
+easy-o-route open pricing
+easy-o-route open settings
 ```
 
 ### `providers`

@@ -10,6 +10,8 @@ import {
   logItem,
 } from '../utils/logger';
 import { OMNIROUTE } from '../utils/constants';
+import { getPlatformPaths } from '../utils/platform';
+import { enableAutostart, resolveNodeBinary, resolveOmnirouteCli } from '../utils/autostart';
 
 // Packages that need their install scripts allowed on some systems
 const ALLOW_SCRIPTS_PACKAGES = 'omniroute,keytar,onnxruntime-node,@parcel/watcher,@swc/core,protobufjs,esbuild';
@@ -101,10 +103,34 @@ export const setupCommand = new Command('setup')
         logSection('4. Configurando Início Automático');
 
         try {
-          execSync('omniroute autostart enable');
-          logSuccess('✅ Início automático configurado!');
-        } catch {
-          logWarn('⚠️ Não foi possível configurar início automático');
+          const platformPaths = getPlatformPaths();
+          const omnirouteCli = resolveOmnirouteCli({
+            homeDir: platformPaths.homeDir,
+            appData: process.env.APPDATA,
+            platform: platformPaths.platform,
+          });
+
+          if (!omnirouteCli) {
+            logError('❌ CLI do OmniRoute não encontrado. Rode "npm install -g omniroute" primeiro.');
+            return;
+          }
+
+          const result = enableAutostart(platformPaths, {
+            nodeBinary: resolveNodeBinary(),
+            omnirouteCli,
+            baseUrl: OMNIROUTE.LOCAL_URL,
+          });
+
+          logSuccess('✅ Início automático configurado com sucesso!');
+          logItem('Registro', result.registrationPath ?? 'n/d');
+          logItem('Script de boot', result.bootScriptPath);
+          logItem('Log', result.logPath);
+          for (const warning of result.warnings) {
+            logWarn(`⚠️ ${warning}`);
+          }
+          logInfo('O mesmo resultado, com status depois, fica em: easy-o-route autostart enable');
+        } catch (error: any) {
+          logWarn(`⚠️ Não foi possível configurar início automático: ${error.message}`);
           logInfo('Tente manualmente: omniroute autostart enable');
         }
       }

@@ -31,6 +31,7 @@ Esta pasta contém os guias do **Easy-O-Route**. Se você é novo, comece pelo G
 | 3 | [Antes de começar](CAPITULO-03-ANTES-DE-COMECAR.md) | Requisitos, contas e regras de segurança |
 | 4 | [Instalando o OmniRoute](CAPITULO-04-INSTALANDO-O-OMNIROUTE.md) | Windows, macOS e Linux |
 | 5 | [Primeiro acesso ao painel](CAPITULO-05-PRIMEIRO-ACESSO-AO-PAINEL.md) | Navegação, troca de senha e teste rápido |
+| 6 | [Claude Code via OmniRoute](CAPITULO-06-CLAUDE-CODE-VIA-OMNIROUTE.md) | Launchers, preços, autostart e o mapa de topologia |
 
 > **Em preparação:** os capítulos sobre conexão de provedores, combos, uso de ferramentas, medição de custos, limites e problemas ainda não foram escritos. Para ver como configurar provedores agora, use `easy-o-route providers --setup-guide`.
 

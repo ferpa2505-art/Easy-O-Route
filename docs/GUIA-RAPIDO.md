@@ -99,13 +99,25 @@ easy-o-route combo create economico \
 
 ### Claude Code (Recomendado)
 
+Não grave a chave no atalho. O CLI lê o arquivo `~/.omniroute/*.key` na hora de abrir o Claude Code:
+
 ```bash
-# Criar atalho para Claude Code
-echo "@echo off" > claude-easy.cmd
-echo "set OMNIROUTE_API_KEY=SUA_CHAVE" >> claude-easy.cmd
-echo "set ANTHROPIC_BASE_URL=http://localhost:20128" >> claude-easy.cmd
-echo "set ANTHROPIC_API_KEY=SUA_CHAVE" >> claude-easy.cmd
-echo "claude %*" >> claude-easy.cmd
+# Salve a chave do painel (uma linha) em %USERPROFILE%\.omniroute\claude-eco.key
+easy-o-route claude
+# Abra um terminal novo e rode:
+claude-eco
+```
+
+O comando `claude` normal continua indo direto para a Anthropic. Detalhes e faixas de modelo: [capítulo 6](CAPITULO-06-CLAUDE-CODE-VIA-OMNIROUTE.md).
+
+Outros comandos úteis:
+
+```bash
+easy-o-route prices              # modelos sem preço
+easy-o-route prices --fill-zero  # marca custo zero (pede confirmação)
+easy-o-route autostart enable    # sobe no logon, com log
+easy-o-route open settings       # painel; no Windows o PWA abre janela própria
+easy-o-route check               # inclui preços, autostart, launchers e bandeja
 ```
 
 ### Outras Ferramentas

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Added
+- `claude`: launchers do Claude Code apontando para o gateway local. A chave é lida de um arquivo em tempo de execução e o comando `claude` global não é alterado. Mapa de faixas padrão: haiku → `combo/rapido`, sonnet → `combo/economico`, opus → `combo/melhores`.
+- `prices`: lista modelos com uso recente e sem preço (`GET /api/pricing/unpriced-usage`) e, com confirmação, grava custo zero via `PATCH /api/pricing`. Não chama `DELETE /api/pricing`.
+- `autostart enable|status|disable`: script de boot com log e rotação de 2 MB, registrado na pasta Startup (Windows) ou em `~/.config/autostart` (Unix).
+- `open [dashboard|providers|pricing|settings]`: abre o painel no navegador padrão.
+- `check` passa a reportar modelos sem preço, o autostart próprio, os launchers do Claude Code e o processo `--tray`. `--fix` não zera preços.
+- `setup --autostart` usa o mesmo mecanismo, em vez de `omniroute autostart enable`.
+
 ## [1.0.1]
 
 ### Fixed

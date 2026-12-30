@@ -8,6 +8,10 @@ import { statusCommand } from './commands/status';
 import { versionCommand } from './commands/version';
 import { checkCommand } from './commands/check';
 import { providersCommand } from './commands/providers';
+import { pricesCommand } from './commands/prices';
+import { claudeCommand } from './commands/claude';
+import { autostartCommand } from './commands/autostart';
+import { openCommand } from './commands/open';
 import { logError } from './utils/logger';
 import { EASY_OROUTE } from './utils/constants';
 
@@ -41,6 +45,10 @@ export const main = () => {
   program.addCommand(versionCommand);
   program.addCommand(checkCommand);
   program.addCommand(providersCommand);
+  program.addCommand(pricesCommand);
+  program.addCommand(claudeCommand);
+  program.addCommand(autostartCommand);
+  program.addCommand(openCommand);
 
   // Help command
   program
