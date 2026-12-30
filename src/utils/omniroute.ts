@@ -76,6 +76,7 @@ export async function apiGet<T>(route: string, apiKey: string): Promise<T> {
 export interface ComboLike {
   name?: string;
   id?: string;
+  strategy?: string;
   models?: Array<{ model?: string } | string>;
 }
 

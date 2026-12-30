@@ -26,6 +26,7 @@ import {
   isServerUp,
   maskEmails,
 } from '../utils/omniroute';
+import { findPipelineCombos, sendTestMessage, testCombos } from '../utils/comboTest';
 
 interface Issue {
   type: 'error' | 'warn';
@@ -54,6 +55,7 @@ export const checkCommand = new Command('check')
   .option('-f, --fix', 'Tentar corrigir problemas automaticamente')
   .option('-v, --verbose', 'Exibir informações detalhadas (saída completa do doctor)')
   .option('-k, --api-key <chave>', 'Chave do OmniRoute para checar o contexto dos combos (ou use OMNIROUTE_API_KEY)')
+  .option('--no-test', 'Não enviar a mensagem de teste aos combos (ela consome alguns tokens)')
   .action(async (options) => {
     try {
       logTitle('🔍 Verificação Completa do OmniRoute');
@@ -242,6 +244,24 @@ export const checkCommand = new Command('check')
             );
           } else {
             logSuccess('Você já tem combos configurados!');
+          }
+
+          for (const name of findPipelineCombos(combos)) {
+            issues.push({
+              type: 'warn',
+              message: `Combo "${name}" usa a estratégia "pipeline": se um passo falhar, o combo inteiro falha. Para ter reserva automática, use "priority".`,
+            });
+          }
+
+          if (options.test && serverUp) {
+            logInfo('Enviando uma mensagem de teste a cada combo (pode demorar)...');
+            for (const result of await testCombos(combos, sendTestMessage(apiKey))) {
+              if (result.ok) {
+                logSuccess(`Combo "${result.combo}": respondeu`);
+              } else {
+                issues.push({ type: 'error', message: `Combo "${result.combo}" não respondeu (${result.detail})` });
+              }
+            }
           }
 
           if (contextChecked) {

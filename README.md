@@ -152,6 +152,7 @@ easy-o-route status --verbose
 ### `check`
 
 ```bash
+easy-o-route check --no-test # Skip the live test message (saves tokens)
 easy-o-route check           # Run all checks (installation, running service, Node.js, etc.)
 easy-o-route check --verbose # More details
 easy-o-route check --fix     # Try to fix issues automatically
